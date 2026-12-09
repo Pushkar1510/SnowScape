@@ -40,13 +40,15 @@ GNOME APIs. `prefs.js` runs in a separate GTK process and must not import Shell/
 | `rendering/FlakePainter.js` | Draws particles | 1 |
 | `rendering/BankPainter.js` | Draws smoothed heightmaps as filled curves | 2 |
 | `rendering/FrameClock.js` | Frame driving, FPS cap, frame-time measurement | 1 |
+| `SnowController.js` | Composition root: settings, monitors, worlds, layers, clock | 1 |
 | `settings/Settings.js` | Typed wrapper over `Gio.Settings`, change subscriptions | 1/5 |
 | `utils/Disposer.js` | Tracks signal ids / sources / actors; disposes in reverse order | 0–1 |
 
 ## 3. Data flow per frame
 
-1. `FrameClock` tick (driven by the stage's frame clock via a `Clutter.Timeline`, or a
-   `GLib` timeout when the FPS cap is reduced; final choice is a Phase 1 spike).
+1. `FrameClock` tick: an infinite `Clutter.Timeline` bound to the snow container, so it
+   follows that actor's frame clock (vsync). The FPS cap skips ticks whose elapsed time is
+   below `0.9/fps`. The clock is stopped entirely while paused (overview).
 2. `desktop/*` hands over **cached** geometry snapshots. Window signals update the cache
    only when something changes; nothing queries Mutter per particle.
 3. `core/World.step(dt)` advances particles, resolves collisions against the floor
@@ -59,10 +61,12 @@ GNOME APIs. `prefs.js` runs in a separate GTK process and must not import Shell/
   `resource:///org/gnome/shell/extensions/extension.js` with `enable()` / `disable()`.
 - Prefs entry: `export default class extends ExtensionPreferences` from
   `resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js`, `fillPreferencesWindow(window)`.
-- Overlay placement: `Main.layoutManager.addTopChrome(actor, {trackFullscreen…})` is
-  **not** used, because it affects struts and input regions. The plan is a non-reactive actor in
-  `Main.layoutManager.uiGroup` positioned above `global.window_group`, with
-  `reactive: false`. The final placement is decided by a Phase 1 spike and recorded here.
+- Overlay placement (**implemented, Phase 1**): `Main.layoutManager.addTopChrome()` is
+  **not** used, because it affects struts and input regions. A non-reactive `Clutter.Actor`
+  (`snowscape-layer`) is inserted with `uiGroup.insert_child_above(actor, global.window_group)`.
+  In Shell 46 `uiGroup` stacks window_group → top_window_group (popup menus) → chrome
+  (panel, overviewGroup, screenShieldGroup) → modalDialogGroup, so snow draws over windows
+  but under menus, the panel, the overview and the lock shield.
 - Windows: `global.display` signals `window-created`, `restacked`; `Meta.Window` signals
   `position-changed`, `size-changed`, `unmanaged`, `notify::minimized`;
   `global.get_window_actors()`; `window.get_frame_rect()`; `global.workspace_manager`
@@ -75,7 +79,10 @@ Every API name is re-validated against the installed GIR/JS sources before use
 
 ## 5. Rendering strategy
 
-Phase 1 candidate A: one `St.DrawingArea` per monitor, Cairo redraw each frame.
+**Phase 1 implements candidate A** (runtime CPU not yet measured). Flakes are drawn in three
+size bands, each band one path and one `fill()`, so there are 3 Cairo fills per monitor per frame.
+
+Candidate A: one `St.DrawingArea` per monitor, Cairo redraw each frame.
 Simple, but full-surface Cairo repaint at 60 FPS may cost CPU on Intel UHD.
 Candidate B: small pre-rendered flake textures in `Clutter.Actor`s / a single actor with a
 custom `vfunc_paint` that uses Cogl primitives. The Phase 1 spike measures A first and
@@ -102,4 +109,6 @@ only when their heightmap is dirty.
 | D4 | Fixed simulation timestep (e.g. 1/60 s) with accumulator | Deterministic, stable at 30 FPS |
 | D5 | Non-reactive overlay, never input regions | Requirement: input unaffected |
 | D6 | No `unlock-dialog` session mode | Disabled on lock = zero lock-screen risk |
+| D8 | Overview pauses the simulation and hides the layer | Saves CPU; overview covers it anyway |
+| D9 | One `World` per monitor, re-created on `monitors-changed` | Simple and independent; snow resets on hotplug (acceptable) |
 | D7 | HTTPS + repo-local credential helper for Git | Personal account isolation (see GITHUB_SETUP.md) |

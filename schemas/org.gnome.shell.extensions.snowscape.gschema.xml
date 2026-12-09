@@ -4,7 +4,31 @@
     <key name="debug-logging" type="b">
       <default>false</default>
       <summary>Debug logging</summary>
-      <description>Write SnowScape diagnostic messages to the system journal.</description>
+      <description>Write SnowScape diagnostic messages (including frame timing every 60 s) to the system journal.</description>
+    </key>
+    <key name="snow-intensity" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.5</default>
+      <summary>Snowfall intensity</summary>
+      <description>How many flakes fall, from 0 (none) to 1 (blizzard).</description>
+    </key>
+    <key name="fall-speed" type="d">
+      <range min="0.25" max="2.0"/>
+      <default>1.0</default>
+      <summary>Fall speed</summary>
+      <description>Multiplier for how fast flakes fall.</description>
+    </key>
+    <key name="wind-strength" type="d">
+      <range min="-1.0" max="1.0"/>
+      <default>0.15</default>
+      <summary>Wind strength</summary>
+      <description>Base horizontal wind; negative blows left, positive blows right.</description>
+    </key>
+    <key name="max-fps" type="i">
+      <range min="15" max="60"/>
+      <default>60</default>
+      <summary>Frame rate cap</summary>
+      <description>Upper bound on snow animation frames per second.</description>
     </key>
   </schema>
 </schemalist>

@@ -29,19 +29,24 @@ It does not touch the real session:
 
 ```bash
 ./scripts/install-dev.sh                 # installs into ~/.local/share/gnome-shell/extensions (does NOT enable)
-./scripts/nested-shell.sh                # dbus-run-session -- gnome-shell --nested --wayland
-# inside the nested shell's terminal:
-gnome-extensions enable snowscape@pushkar.github
-journalctl -f -o cat /usr/bin/gnome-shell   # or watch the nested shell's stdout
+./scripts/nested-shell.sh                # nested shell with SnowScape enabled ONLY inside it
+SNOWSCAPE_DEBUG=1 ./scripts/nested-shell.sh 2>&1 | grep -i snowscape   # with debug + frame stats
 ```
 
-Notes:
-- A newly installed extension is only discovered by a Shell that starts **after** the
-  install. The nested shell satisfies this, so the main session never needs a restart.
-- `gnome-extensions enable` writes to the user's dconf, which is **shared** with the main
-  session. Disable it again inside the nested shell before closing it, or run the nested shell
-  with a separate dconf profile (see `scripts/nested-shell.sh`).
-- Set the window size with `MUTTER_DEBUG_DUMMY_MODE_SPECS=1366x768`.
+How isolation works:
+- `dbus-run-session` gives the nested shell its own session bus.
+- `XDG_CONFIG_HOME` points at a throwaway dconf database
+  (`$XDG_RUNTIME_DIR/snowscape-nested-config`), so `enabled-extensions` and SnowScape settings
+  set for the nested shell never touch the real session.
+- **Never run `gnome-extensions enable` from a normal terminal.** It talks to the real
+  session's Shell and dconf.
+- Change settings live from a terminal **opened inside the nested shell** (it inherits the
+  isolated config):
+  `GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/snowscape@pushkar.github/schemas gsettings set org.gnome.shell.extensions.snowscape snow-intensity 1.0`
+- A newly installed extension is only discovered by a Shell started after the install.
+  Re-run `install-dev.sh`, then restart the nested shell after code changes.
+- Ubuntu's desktop-icons extension (DING) crash-loops when nested, so the script disables it
+  inside the nested config.
 
 ## 4. Manual test checklist (grows each phase)
 
@@ -49,6 +54,13 @@ Notes:
 - [ ] Extension disables without errors; no actors remain (Looking Glass → Actors)
 - [ ] Enable/disable 20× → no warnings, no RSS growth
 - [ ] Clicks, typing, dragging and drag-and-drop work normally over the snow layer (Phase 1+)
+- [ ] Snow appears over windows but under the top panel and popup menus (Phase 1)
+- [ ] Opening the overview hides snow; closing it resumes (Phase 1)
+- [ ] No trails or smearing (the DrawingArea is cleared every frame) (Phase 1)
+- [ ] `gsettings set org.gnome.shell.extensions.snowscape snow-intensity 1.0` (and
+      `wind-strength -1`, `fall-speed 2`, `max-fps 30`) apply live (Phase 1). Inside the nested shell use
+      `GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/snowscape@pushkar.github/schemas`
+- [ ] Debug timing: `... debug-logging true`, then wait 60 s for a `frames:` log line (Phase 1)
 
 ## 5. Recovery
 

@@ -1,0 +1,148 @@
+// Snowfall simulation for one rectangular region (one monitor). Pure JS.
+// Fixed timestep with an accumulator; the steady-state step allocates nothing.
+// See docs/PHYSICS.md for the model.
+
+import {ParticlePool} from './ParticlePool.js';
+import {Wind} from './Wind.js';
+import {Random} from '../utils/Random.js';
+
+export const FIXED_STEP = 1 / 60;
+export const MAX_SUBSTEPS = 4;
+
+export const PARAMS = Object.freeze({
+    gravity: 60,          // px/s²
+    drag: 1.5,            // 1/s
+    vTermRef: 60,         // px/s at rRef
+    rRef: 2,              // px
+    vTermMin: 30,
+    vTermMax: 160,
+    radiusMin: 1,
+    radiusMax: 3.5,
+    flutterAmp: 18,       // px/s
+    spawnPerPx: 0.012,    // flakes/s per px of width at intensity 1
+    wrapMargin: 20,       // px
+});
+
+const TWO_PI = Math.PI * 2;
+
+export class World {
+    /**
+     * @param {object} opts
+     * @param {number} opts.width  region width (px)
+     * @param {number} opts.height region height (px)
+     * @param {number} [opts.capacity=600] hard particle cap
+     * @param {number} [opts.seed]
+     */
+    constructor({width, height, capacity = 600, seed = 1}) {
+        this.random = new Random(seed);
+        this.particles = new ParticlePool(capacity);
+        this.wind = new Wind(this.random);
+        this.width = width;
+        this.height = height;
+        this.time = 0;
+        this.intensity = 0.5;  // 0 … 1
+        this.speed = 1;        // fall speed multiplier
+        this.limit = capacity; // soft cap ≤ capacity (adaptive / battery saver)
+        this._accumulator = 0;
+        this._spawnDebt = 0;
+    }
+
+    resize(width, height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    setLimit(n) {
+        this.limit = Math.max(0, Math.min(this.particles.capacity, n | 0));
+    }
+
+    clear() {
+        this.particles.clear();
+        this._spawnDebt = 0;
+    }
+
+    /** Advance by real elapsed time dt (s). Returns the number of substeps run. */
+    advance(dt) {
+        if (!(dt > 0))
+            return 0;
+        this._accumulator += dt;
+        let steps = 0;
+        while (this._accumulator >= FIXED_STEP && steps < MAX_SUBSTEPS) {
+            this.step(FIXED_STEP);
+            this._accumulator -= FIXED_STEP;
+            steps++;
+        }
+        if (steps === MAX_SUBSTEPS && this._accumulator > FIXED_STEP)
+            this._accumulator = 0; // drop backlog after a stall
+        return steps;
+    }
+
+    /** One fixed simulation step of h seconds. */
+    step(h) {
+        this.time += h;
+        this._spawn(h);
+
+        const p = this.particles;
+        const {x, y, vx, vy, radius, phase, vterm} = p;
+        const P = PARAMS;
+        const t = this.time;
+        const bottom = this.height;
+        const span = this.width + 2 * P.wrapMargin;
+        const speed = this.speed;
+        const windGlobal = this.wind.global(t);
+        const ay0 = P.gravity * speed;
+        const halfT = 0.5 * t;
+
+        for (let i = p.count - 1; i >= 0; i--) {
+            const r = radius[i];
+            const vTerm = vterm[i] * speed;
+
+            const ph = phase[i];
+            const flutter = P.flutterAmp * Math.sin((0.8 + (ph % 1.2)) * t + ph);
+            const targetVx = windGlobal + 6 * Math.sin(0.004 * y[i] + halfT) + flutter; // = wind.value()
+
+            vx[i] += P.drag * (targetVx - vx[i]) * h;
+            let ay = ay0;
+            const excess = vy[i] - vTerm;
+            if (excess > 0)
+                ay -= P.drag * excess * 4;
+            vy[i] += ay * h;
+            if (vy[i] > vTerm && ay > 0)
+                vy[i] = vTerm;
+
+            x[i] += vx[i] * h;
+            y[i] += vy[i] * h;
+
+            if (x[i] < -P.wrapMargin)
+                x[i] += span;
+            else if (x[i] > this.width + P.wrapMargin)
+                x[i] -= span;
+
+            if (y[i] - r > bottom)
+                p.remove(i); // Phase 2 will deposit onto the floor heightmap instead
+        }
+    }
+
+    _spawn(h) {
+        const P = PARAMS;
+        this._spawnDebt += this.intensity * P.spawnPerPx * this.width * h;
+        const p = this.particles;
+        const rnd = this.random;
+        while (this._spawnDebt >= 1) {
+            this._spawnDebt -= 1;
+            if (p.count >= this.limit)
+                continue; // budget full: drop this spawn, keep the debt bounded
+            const u = rnd.next();
+            const r = P.radiusMin + (P.radiusMax - P.radiusMin) * u * u;
+            const vt = P.vTermRef * Math.sqrt(r / P.rRef);
+            p.spawn(
+                rnd.range(-P.wrapMargin, this.width + P.wrapMargin),
+                -r - rnd.range(0, 30),
+                0,
+                P.vTermMin * 0.5 * this.speed,
+                r,
+                rnd.range(0, TWO_PI),
+                vt < P.vTermMin ? P.vTermMin : vt > P.vTermMax ? P.vTermMax : vt);
+        }
+    }
+}

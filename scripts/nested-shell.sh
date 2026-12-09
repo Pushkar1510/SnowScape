@@ -1,8 +1,34 @@
 #!/usr/bin/env bash
-# Launch a nested GNOME Shell 46 Wayland session in a window, for safe runtime testing.
-# Does not affect the running session. Close the window to stop it.
-# Note: dconf is shared with your main session; disable the extension inside the
-# nested shell before closing it (gnome-extensions disable snowscape@pushkar.github).
+# Launch a nested GNOME Shell 46 Wayland session in a window, with SnowScape enabled
+# ONLY inside it. Close the window (or Ctrl+C here) to stop it.
+#
+# Isolation: the nested shell gets its own D-Bus session bus (dbus-run-session) and its
+# own dconf database (XDG_CONFIG_HOME points at a throwaway directory), so nothing here
+# changes your real session's settings or enabled extensions.
+#
+# Usage: ./scripts/nested-shell.sh            # run
+#        SNOWSCAPE_DEBUG=1 ./scripts/nested-shell.sh   # also print debug + frame stats
+#        SNOWSCAPE_SIZE=1920x1080 ./scripts/nested-shell.sh
 set -euo pipefail
-export MUTTER_DEBUG_DUMMY_MODE_SPECS="${MUTTER_DEBUG_DUMMY_MODE_SPECS:-1366x768}"
-exec dbus-run-session -- gnome-shell --nested --wayland
+
+UUID=snowscape@pushkar.github
+EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
+[ -d "$EXT_DIR" ] || { echo "Not installed. Run ./scripts/install-dev.sh first." >&2; exit 1; }
+
+export XDG_CONFIG_HOME="${XDG_RUNTIME_DIR:-/tmp}/snowscape-nested-config"
+mkdir -p "$XDG_CONFIG_HOME"
+export MUTTER_DEBUG_DUMMY_MODE_SPECS="${SNOWSCAPE_SIZE:-1366x768}"
+export SNOWSCAPE_UUID="$UUID" SNOWSCAPE_SCHEMAS="$EXT_DIR/schemas"
+if [ "${SNOWSCAPE_DEBUG:-0}" = 1 ]; then
+    export G_MESSAGES_DEBUG="GNOME Shell"
+fi
+
+echo "Isolated nested config: $XDG_CONFIG_HOME"
+exec dbus-run-session -- bash -c '
+    set -e
+    gsettings set org.gnome.shell enabled-extensions "[\"$SNOWSCAPE_UUID\"]"
+    gsettings set org.gnome.shell disabled-extensions "[\"ding@rastersoft.com\"]"
+    GSETTINGS_SCHEMA_DIR="$SNOWSCAPE_SCHEMAS" gsettings set \
+        org.gnome.shell.extensions.snowscape debug-logging "$([ "${SNOWSCAPE_DEBUG:-0}" = 1 ] && echo true || echo false)"
+    exec gnome-shell --nested --wayland
+'

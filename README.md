@@ -7,8 +7,8 @@ Snow falls across your screen, piles up at the bottom, settles on top of your ap
 windows, rides along when you move them, and tumbles off when you shake, minimize or close
 them. Your mouse and keyboard keep working exactly as usual.
 
-> **Status:** Phase 0, project foundation. The extension currently has only a
-> lifecycle scaffold and **does not render snow yet**.
+> **Status:** Phase 1. Snow falls with gravity, wind and flutter. Accumulation
+> (floor and windows) is not implemented yet.
 
 ## Requirements
 

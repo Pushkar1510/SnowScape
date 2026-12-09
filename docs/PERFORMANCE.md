@@ -1,7 +1,7 @@
 # SnowScape — Performance
 
-These are **engineering targets, not guarantees**. No baseline has been measured yet
-(Phase 0 has no rendering). Measurements begin in Phase 1.
+These are **engineering targets, not guarantees**. Only a Node.js simulation microbenchmark exists so far (see Baselines). GNOME Shell runtime
+measurements are still outstanding.
 
 ## 1. Targets
 
@@ -46,7 +46,7 @@ Measure 5 minutes idle with SnowScape disabled, then 5 minutes enabled. Repeat 3
   Report the mean delta of the `gnome-shell` %CPU, normalised to whole-machine %.
 - **Memory:** `VmRSS` from `/proc/<pid>/status` at 0, 10 and 30 minutes.
 - **Frame timing:** the internal `FrameClock` records frame cost (`GLib.get_monotonic_time()`)
-  and logs p50/p95 every 60 s when the debug setting is on. Use Sysprof
+  and logs fps, average and max frame cost every 60 s (no per-frame allocation; p95 is deferred to Phase 6) when the debug setting is on. Use Sysprof
   (`sysprof-cli`) for deep dives.
 - **Leaks:** an enable/disable loop of 50 iterations in the nested shell. RSS must plateau,
   and Looking Glass (`lg`) must show no SnowScape actors afterwards.
@@ -55,4 +55,30 @@ Results are recorded in this file under "Baselines" with the date, commit and se
 
 ## 5. Baselines
 
-_None yet. The first entry is added in Phase 1._
+### 2026-12-09 — Phase 1, simulation microbenchmark (Node.js 22, NOT in GNOME Shell)
+
+- 1920×1080 world, intensity 1 (~480 flakes): **≈ 18 µs per step in Node, ≈ 24 µs per step in
+  GJS** (`node scripts/bench.mjs`, `gjs -m scripts/bench-gjs.js`), after caching terminal
+  velocity and hoisting the global wind term out of the particle loop.
+- Steady-state flake counts at 1920×1080 after 2 min: intensity 0.25 → ~120,
+  0.5 (default) → ~240, 1.0 → ~480.
+- This covers simulation cost only, under V8 rather than GJS/SpiderMonkey. Cairo paint cost
+  and GNOME Shell CPU/RSS have **not been measured yet**. That runtime baseline is an
+  outstanding Phase 1 acceptance item (methodology in §4).
+
+### 2026-12-09 — Phase 1, nested GNOME Shell (1366×768, default settings, debug stats)
+
+- Extension loads and reaches ACTIVE with no SnowScape errors. Manual checks passed: snow over
+  windows and under the panel and menus, overview pauses it, input unaffected, no trails.
+- `FrameClock` frame cost: **avg ≈ 0.9–1.2 ms, max ≈ 3 ms**.
+- Interpretation: the simulation accounts for only ~0.05 ms of that. `St.DrawingArea.queue_repaint()`
+  redraws synchronously (canvas invalidation), so the measured cost is mostly **full-surface
+  Cairo painting**. The texture upload of a monitor-sized surface each frame comes on top and
+  is not captured.
+- Reported fps (0.5–28 fps) is **not meaningful**. The host compositor throttles the nested
+  window when it is hidden or unfocused.
+- **Not yet measured:** real-session CPU %, RSS growth, true 60 FPS behaviour. These need the
+  extension enabled in the real session (owner approval required) or are deferred to Phase 6.
+- **Decision pending:** candidate A (Cairo full-surface) is functional but its cost scales with
+  monitor area. Candidate B (a pre-rendered flake texture drawn as sprites / Cogl) is
+  recommended before the floor accumulation work grows the paint load.

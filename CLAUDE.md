@@ -22,7 +22,8 @@ Read the relevant docs first:
 
 - Work only on the **currently approved phase**. Do not implement features from later
   phases, even partially, without explicit owner approval.
-- Current status: **Phase 0 complete, pending owner review. Phase 1 NOT approved.**
+- Current status: **Phase 0 complete. Phase 1 approved and implemented; runtime
+  verification in a nested shell is pending. Phase 2 NOT approved.**
 - At the end of each phase: update the affected docs and `CHANGELOG.md`, and report
   static validation, automated tests and runtime tests **separately**. Never claim a
   runtime test passed unless it was actually run.
