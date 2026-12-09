@@ -1,0 +1,9 @@
+{
+  "uuid": "snowscape@pushkar.github",
+  "name": "SnowScape",
+  "description": "Bring winter to your desktop. Physics-based snowfall that settles on your windows and desktop.",
+  "shell-version": ["46"],
+  "settings-schema": "org.gnome.shell.extensions.snowscape",
+  "url": "https://github.com/Pushkar1510/SnowScape",
+  "version-name": "0.0.1"
+}

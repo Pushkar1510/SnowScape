@@ -1,0 +1,50 @@
+# SnowScape — Design System
+
+## 1. Principles
+
+1. **Ambient, never in the way.** Snow is decoration. It never covers text with opaque
+   mass, never steals input and never animates UI chrome.
+2. **Native.** The preferences and panel indicator follow the GNOME HIG and use Libadwaita
+   widgets. There is no custom theming of Shell UI.
+3. **Calm motion.** Slow, smooth, continuous. No flashing and no sudden changes when
+   settings change (values ease in over ~1 s).
+
+## 2. Visual language
+
+| Element | Spec |
+|---------|------|
+| Flake colour | `rgba(255,255,255, 0.75–0.95)` with per-flake alpha by size |
+| Flake shape | Filled circle; radius 1–3.5 px; larger flakes get a soft 1 px halo |
+| Depth cue | Smaller flakes fall slower and are more transparent (parallax) |
+| Snowbank fill | `#F4F8FC` top to `#DCE6F0` bottom gradient |
+| Snowbank edge | 1 px highlight `rgba(255,255,255,0.9)` along the top contour |
+| Snowbank shadow | Optional 2 px `rgba(80,100,130,0.15)` under the contour on windows |
+| Contour | Catmull-Rom / quadratic Bézier through smoothed column heights |
+
+Dark and light Shell styles use the same snow colours. Snow is white in both.
+
+## 3. Preferences window (Phase 5)
+
+An `Adw.PreferencesWindow` with these pages:
+
+- **Snowfall:** Intensity (Adw.SpinRow / Gtk.Scale), Fall speed, Flake size.
+- **Wind:** Base wind (−100…100), Gustiness, Turbulence.
+- **Accumulation:** Floor on/off, Windows on/off, Max depth, Shake sensitivity.
+- **Performance:** Battery saver (auto/on/off), FPS cap, Pause on fullscreen.
+- **About:** Version, project link, "Reset to defaults".
+
+## 4. Panel indicator (Phase 5)
+
+A `PanelMenu.Button` with a symbolic snowflake icon (`assets/`) and a menu containing:
+
+- Toggle switch: "Snowfall"
+- Item: "Clear Snow"
+- Item: "Preferences…"
+
+The indicator can be hidden via a setting.
+
+## 5. Naming and copy
+
+- The product name is always written "SnowScape".
+- Settings labels use sentence case ("Max snow depth").
+- Copy is short and plain; there is no jokey text in system UI.
