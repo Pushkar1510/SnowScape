@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // A collidable horizontal top edge (e.g. an application window's frame top) carrying its
 // own snow heightmap. Global (stage) coordinates. Pure JS.
 // The heightmap is stored in surface-local columns, so moving the window moves its snow.

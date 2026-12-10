@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Tracks Meta.Windows and reports a stacking-ordered geometry snapshot on demand.
 // Signal handlers only mark the tracker dirty; snapshot() is called at most once per frame.
 // Every per-window connection is disconnected on 'unmanaged' and on destroy().

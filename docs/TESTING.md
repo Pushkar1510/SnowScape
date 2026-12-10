@@ -42,7 +42,7 @@ How isolation works:
   session's Shell and dconf.
 - Change settings live from a terminal **opened inside the nested shell** (it inherits the
   isolated config):
-  `GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/snowscape@pushkar.github/schemas gsettings set org.gnome.shell.extensions.snowscape snow-intensity 1.0`
+  `GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/snowscape@pushkar1510.github.io/schemas gsettings set org.gnome.shell.extensions.snowscape snow-intensity 1.0`
 - A newly installed extension is only discovered by a Shell started after the install.
   Re-run `install-dev.sh`, then restart the nested shell after code changes.
 - **Do not use GNOME Settings inside the nested shell.** Power mode, Wi-Fi, Bluetooth and similar
@@ -64,7 +64,7 @@ How isolation works:
 - [ ] No trails or smearing (the DrawingArea is cleared every frame) (Phase 1)
 - [ ] `gsettings set org.gnome.shell.extensions.snowscape snow-intensity 1.0` (and
       `wind-strength -1`, `fall-speed 2`, `max-fps 30`) apply live (Phase 1). Inside the nested shell use
-      `GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/snowscape@pushkar.github/schemas`
+      `GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/snowscape@pushkar1510.github.io/schemas`
 - [ ] Snow piles up at the bottom as a smooth bank with a soft top highlight (Phase 2). Speed it up with
       `snow-intensity 1.0`
 - [ ] The bank stops growing at `max-snow-depth`; lowering it trims the bank live (Phase 2)
@@ -84,10 +84,10 @@ How isolation works:
 
 If the Shell misbehaves after enabling in the main session:
 
-1. `gnome-extensions disable snowscape@pushkar.github` (from any terminal, or a TTY via
+1. `gnome-extensions disable snowscape@pushkar1510.github.io` (from any terminal, or a TTY via
    Ctrl+Alt+F3 then log in).
 2. Or `gsettings set org.gnome.shell disable-user-extensions true` (re-enable later
    with `false`).
-3. Remove it: `gnome-extensions uninstall snowscape@pushkar.github`, or delete
-   `~/.local/share/gnome-shell/extensions/snowscape@pushkar.github`.
+3. Remove it: `gnome-extensions uninstall snowscape@pushkar1510.github.io`, or delete
+   `~/.local/share/gnome-shell/extensions/snowscape@pushkar1510.github.io`.
 4. Logs: `journalctl --user -b -o cat | grep -i snowscape`.

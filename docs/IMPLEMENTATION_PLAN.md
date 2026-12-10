@@ -100,6 +100,7 @@ and its results are reported (with static, automated and runtime results kept se
 - **Tasks:** `gnome-extensions pack`, review against EGO guidelines (no objects created
   before enable, everything destroyed in disable, no excessive logging), README screenshots,
   license confirmation, version bump, git tag.
+- **Status:** done in 1.0.0. UUID is now `snowscape@pushkar1510.github.io`; see docs/RELEASE.md.
 - **Risks:** EGO review rejections; UUID domain policy (the provisional `@pushkar.github`
   UUID may need to change to a domain the owner controls).
 - **Acceptance:** the zip installs cleanly on a fresh GNOME 46 user; docs are complete.

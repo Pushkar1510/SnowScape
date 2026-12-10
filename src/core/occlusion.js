@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Occlusion of surface top edges by windows stacked above them. Pure JS.
 
 /**

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // One non-reactive actor per monitor that paints a World's flakes as textured quads
 // through Cogl, on the GPU. A single soft flake sprite texture is built once; each frame
 // only issues one draw_rectangle() per flake (no full-surface CPU rasterisation or upload).

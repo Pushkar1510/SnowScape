@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Turns settled snow back into falling particles (shaken off, spilled over an edge, or
 // dropped when a window is minimized/closed/maximized). Pure JS.
 //

@@ -14,7 +14,7 @@
 #        SNOWSCAPE_SCALE=1.25 ./scripts/nested-shell.sh      # fractional scaling
 set -euo pipefail
 
-UUID=snowscape@pushkar.github
+UUID=snowscape@pushkar1510.github.io
 EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
 [ -d "$EXT_DIR" ] || { echo "Not installed. Run ./scripts/install-dev.sh first." >&2; exit 1; }
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Interactive window snow: releases settled snow from window surfaces as falling particles.
 // Pure JS. Called by the controller once per frame (update) and after each window sync
 // (releaseRemoved). See docs/PHYSICS.md §4–5.

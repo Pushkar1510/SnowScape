@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Collects teardown callbacks and runs them in reverse order. Pure JS.
 // One failing callback never prevents the others from running.
 

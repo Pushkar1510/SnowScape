@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Snowfall simulation for one rectangular region (one monitor). Pure JS.
 // Fixed timestep with an accumulator; the steady-state step allocates nothing.
 // See docs/PHYSICS.md for the model.

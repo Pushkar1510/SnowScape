@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Frosted-ice styling for the SnowScape preferences window (GTK4/Libadwaita CSS).
 // Every rule is scoped to `.snowscape-prefs`: the prefs process is shared with other
 // extensions' settings windows, so nothing here may leak into them.

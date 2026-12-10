@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Builds the snowflake sprite: a soft white disc with a faint halo, as premultiplied
 // RGBA bytes. Pure JS (no GNOME imports) so it can be unit-tested; called once per layer.
 

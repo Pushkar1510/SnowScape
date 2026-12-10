@@ -22,8 +22,9 @@ Read the relevant docs first:
 
 - Work only on the **currently approved phase**. Do not implement features from later
   phases, even partially, without explicit owner approval.
-- Current status: **Phases 0–6 complete (verified in the nested shell). Real-session CPU/RSS
-  measurement still pending (owner must enable in the live session). Phase 7 NOT approved.**
+- Current status: **Phases 0–7 implemented (1.0.0). Phase 7 nested-shell check of the release
+  zip pending. Real-session CPU/RSS measurement still pending (owner must enable in the live
+  session). No further phases are approved.**
 - At the end of each phase: update the affected docs and `CHANGELOG.md`, and report
   static validation, automated tests and runtime tests **separately**. Never claim a
   runtime test passed unless it was actually run.
@@ -74,6 +75,12 @@ node --test         # pure-logic tests
 ```
 
 Never enable the extension in the owner's live session, and never restart/kill gnome-shell.
+
+## Extension identity
+
+- UUID `snowscape@pushkar1510.github.io` (changed from the provisional `snowscape@pushkar.github`
+  in 1.0.0). License GPL-2.0-or-later; keep the SPDX header in every source file.
+- Release: `./scripts/package.sh`, then follow `docs/RELEASE.md`.
 
 ## Git identity restrictions (personal project)
 

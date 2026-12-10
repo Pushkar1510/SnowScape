@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Composition root: wires settings, monitors, windows, simulation worlds, layers and the
 // frame clock. Created in Extension.enable(), destroyed in Extension.disable().
 

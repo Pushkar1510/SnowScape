@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // The set of window surfaces shared by all monitor Worlds. Pure JS.
 // Structural changes (add/remove/geometry) happen on window events, not per frame;
 // `list` is the dense array iterated in the frame path.

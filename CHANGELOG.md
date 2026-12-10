@@ -2,7 +2,17 @@
 
 All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 
-## [Unreleased]
+## [1.0.0] — 2026-12-10
+
+First public release for GNOME Shell 46.
+
+### Changed — Phase 7 (packaging and release)
+- UUID changed to `snowscape@pushkar1510.github.io` (was the provisional
+  `snowscape@pushkar.github`), a namespace the author controls.
+- License: GPL-2.0-or-later (`LICENSE`, SPDX headers in all source files).
+- `scripts/package.sh` builds and checks the release zip; `docs/RELEASE.md` holds the EGO
+  review checklist and release steps; README rewritten for users.
+
 
 ### Added — Phase 6 (performance and desktop compatibility)
 - Battery saver (`battery-saver`: auto/on/off) via an async UPower `OnBattery` proxy:

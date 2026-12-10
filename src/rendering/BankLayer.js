@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Draws a snow heightmap (desktop floor or a window's top edge) as a smooth, organic
 // snowbank in a thin strip whose bottom edge is the surface line. Banks change slowly, so
 // the strip is repainted only when the heightmap is dirty and at most REDRAW_HZ times per

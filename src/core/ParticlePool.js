@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Fixed-capacity struct-of-arrays particle storage. Pure JS, no allocation after
 // construction. Live particles occupy indices [0, count); removal swaps the last
 // live particle into the hole, so iterate backwards when removing during a loop.

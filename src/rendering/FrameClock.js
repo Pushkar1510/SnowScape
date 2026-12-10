@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Drives per-frame callbacks from the stage's frame clock via an infinite
 // Clutter.Timeline bound to an actor, with an optional FPS cap and frame-cost stats.
 

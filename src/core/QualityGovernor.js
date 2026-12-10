@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Adaptive quality: scales the particle budget down when frame cost stays over budget and
 // slowly back up when there is headroom. Pure JS. See docs/PERFORMANCE.md §3.
 

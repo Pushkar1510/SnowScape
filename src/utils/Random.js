@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Seeded pseudo-random generator (mulberry32). Pure JS, allocation-free per call.
 
 export class Random {

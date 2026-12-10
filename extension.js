@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // SnowScape — GNOME Shell 46 extension entry point.
 // Only manages the lifecycle: the snow simulation lives in SnowController, the top-bar
 // menu in PanelIndicator. Nothing is created before enable() or kept after disable().

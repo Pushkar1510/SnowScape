@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Smooth global wind field: base wind plus low-frequency gusts and a gentle
 // height-dependent shear. Pure JS; value() allocates nothing.
 

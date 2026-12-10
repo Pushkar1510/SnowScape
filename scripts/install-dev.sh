@@ -6,5 +6,5 @@ cd "$(dirname "$0")/.."
 mkdir -p build
 gnome-extensions pack --force --out-dir=build \
     --extra-source=src --extra-source=assets --schema=schemas/org.gnome.shell.extensions.snowscape.gschema.xml .
-gnome-extensions install --force build/snowscape@pushkar.github.shell-extension.zip
+gnome-extensions install --force build/snowscape@pushkar1510.github.io.shell-extension.zip
 echo "Installed (not enabled). Test in a nested shell: ./scripts/nested-shell.sh"

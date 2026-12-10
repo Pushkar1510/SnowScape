@@ -10,7 +10,7 @@ const read = p => readFileSync(join(root, p), 'utf8');
 
 test('metadata.json targets GNOME 46 with the provisional UUID', () => {
     const m = JSON.parse(read('metadata.json'));
-    assert.equal(m.uuid, 'snowscape@pushkar.github');
+    assert.equal(m.uuid, 'snowscape@pushkar1510.github.io');
     assert.deepEqual(m['shell-version'], ['46']);
     assert.equal(m['settings-schema'], 'org.gnome.shell.extensions.snowscape');
 });

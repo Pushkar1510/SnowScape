@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // 1-D column heightmap for accumulated snow. Pure JS, no allocation after construction
 // (except resize). Mass is "area": Σ h[i] · columnWidth (px²). See docs/PHYSICS.md §3.
 //

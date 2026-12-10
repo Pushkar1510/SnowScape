@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Reports whether the machine runs on battery, from UPower's OnBattery property on the
 // system bus. The proxy is created asynchronously (never blocks enable()) and the pending
 // call is cancelled on destroy().

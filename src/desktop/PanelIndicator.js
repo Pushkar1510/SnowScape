@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SnowScape — Copyright (C) 2026 Pushkar1510
 // Top-bar snowflake menu: Snowfall on/off, Clear Snow, Preferences.
 // Glassmorphism look: Shell.BlurEffect (background mode) on the menu box plus the
 // translucent .snowscape-menu styles in stylesheet.css.
