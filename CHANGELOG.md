@@ -4,6 +4,23 @@ All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — Phase 3 (window accumulation)
+- `desktop/WindowTracker`: Meta.Window tracking with dirty-flag snapshots in stacking order;
+  every per-window signal is disconnected on `unmanaged` and on disable.
+- `core/Surface`, `core/SurfaceSet`, `core/occlusion`: window top edges with their own
+  heightmaps, exposure masks from stacking order, and crossing-based landing (topmost first).
+- Per-window snowbanks (BankLayer generalised to any heightmap plus an exposure mask) that move
+  with their windows.
+- Settings keys: `window-accumulation`, `window-snow-depth`.
+- Natural bank shape: window caps taper to rounded shoulders (quarter ellipse, physics-level);
+  drawn banks drape over rounded window corners, roll in broad soft mounds (render-only), and
+  round off where another window covers them.
+- 8 new unit tests (32 total).
+
+### Verified — Phase 3
+- Nested GNOME Shell 46 runtime test passed: snow on window edges, moves with windows,
+  occlusion, maximize, minimize/close, no leaked window tracking, no JS errors.
+
 ### Added — Phase 2 (floor accumulation)
 - `core/Heightmap`: column heightmap with spread deposit, angle-of-repose relaxation, depth
   cap with discarded-mass accounting, and mass-preserving resize.

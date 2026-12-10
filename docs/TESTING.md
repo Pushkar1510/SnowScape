@@ -65,6 +65,11 @@ How isolation works:
 - [ ] The bank stops growing at `max-snow-depth`; lowering it trims the bank live (Phase 2)
 - [ ] `floor-accumulation false` removes the bank and flakes fall off-screen (Phase 2)
 - [ ] Bank sits on top of a bottom dock if the dock is moved to the bottom (Phase 2)
+- [ ] Snow settles on the top edge of a Files window and moves with it (Phase 3)
+- [ ] Overlap two windows: no snow on the part of the lower window's edge that is covered (Phase 3)
+- [ ] Minimize, close, or switch workspace: that window's snow disappears with it, no errors (Phase 3)
+- [ ] Maximized or fullscreen windows get no snow (Phase 3)
+- [ ] Debug line reports `windows N tracked / M with snow`; N drops when windows close (no leak) (Phase 3)
 - [ ] Debug timing: `... debug-logging true`, then wait 60 s for a `frames:` log line (Phase 1)
 
 ## 5. Recovery

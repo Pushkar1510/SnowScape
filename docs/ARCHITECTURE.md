@@ -29,12 +29,12 @@ GNOME APIs. `prefs.js` runs in a separate GTK process and must not import Shell/
 | `core/ParticlePool.js` | Struct-of-arrays (Float32Array) particle storage, fixed capacity | 1 |
 | `core/Wind.js` | Smooth wind field (value noise / layered sines) | 1 |
 | `core/Heightmap.js` | 1-D column heightmap with deposit/erode/smooth/clamp | 2 |
-| `core/Surface.js` | A collidable top edge: `{id, x, y, width, heightmap}` | 3 |
-| `core/SurfaceSet.js` | Spatial lookup of surfaces; occlusion masks | 3 |
+| `core/Surface.js` | Window top edge (global coords) with its own heightmap and exposure mask; crossing-based landing | 3 |
+| `core/SurfaceSet.js` | Surfaces shared by all monitor Worlds; `sync()` from a stacking-ordered snapshot (cap 64), topmost-first landing | 3 |
+| `core/occlusion.js` | Pure exposure computation: higher windows overlapping the snow band cover columns | 3 |
 | `core/Release.js` | Converts heightmap mass to particles (bounded) | 4 |
 | `desktop/MonitorTracker.js` | Monitor geometry, work area, monitors-changed | 1–2 |
-| `desktop/WindowTracker.js` | Meta.Window lifecycle and geometry signals | 3 |
-| `desktop/Occlusion.js` | Stacking-order → visible top-edge segments | 3 |
+| `desktop/WindowTracker.js` | Meta.Window signals (`position-changed`, `size-changed`, `notify::minimized`, `workspace-changed`, `unmanaged`; display `window-created`, `restacked`; `active-workspace-changed`) only mark dirty; `snapshot()` once per frame via `sort_windows_by_stacking` | 3 |
 | `desktop/SessionState.js` | Lock screen, fullscreen, power profile / battery | 6 |
 | `rendering/SnowLayer.js` | Non-reactive overlay actor per monitor | 1 |
 | `rendering/SnowLayer.js` (`SnowActor`) | Draws particles as Cogl sprites | 1 |
@@ -115,4 +115,7 @@ only when their heightmap is dirty.
 | D10 | Flakes drawn as Cogl textured quads (`SnowActor.vfunc_paint`, one `draw_rectangle` per flake, 1 sprite texture, 3 tinted pipelines) | Cairo full-surface repaint measured at ~1 ms/frame + monitor-sized texture upload; quads cost scales with flake count, not screen area. `PaintNode.add_texture_rectangles` avoided: its GI length annotation would cause an out-of-bounds read |
 | D11 | Floor = bottom of the monitor's work area (`getWorkAreaForMonitor`, updated on `workareas-changed`) | Snow rests on top of a bottom dock/panel instead of hiding behind it |
 | D12 | Banks use Cairo in a strip (width × maxDepth+6 px), repainted ≤ 10 Hz when dirty | Banks change slowly; smooth curves and gradients are easy in Cairo; upload is ~1/20 of full-screen and infrequent |
+| D13 | Window snow: NORMAL/DIALOG/MODAL_DIALOG windows on the active workspace, not minimized, fullscreen or fully maximized. Every visible window occludes those below | Maximized/fullscreen policies belong to Phase 4. Ineligible windows still hide snow beneath them |
+| D14 | Snow on a covered column is kept but not drawn and not landed on; closing or minimizing a window drops its snow (released in Phase 4) | Phase 3 scope. Release physics is Phase 4 |
+| D15 | Window banks sit in a group above flakes and floor banks; flakes are still drawn in front of all windows | Matches the Phase 1 look and keeps a single flake layer |
 | D7 | HTTPS + repo-local credential helper for Git | Personal account isolation (see GITHUB_SETUP.md) |

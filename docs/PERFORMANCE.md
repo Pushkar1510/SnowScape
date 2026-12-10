@@ -107,3 +107,12 @@ Results are recorded in this file under "Baselines" with the date, commit and se
   `queue_repaint()`), at most 10 times a second. It is affordable (16.7 ms frame budget), but
   it is now the largest single cost. **Phase 6 follow-up:** lower the redraw rate, coarsen
   the contour (one curve per 2 columns), or move banks to Cogl geometry.
+
+### 2026-12-10 — Phase 3 window accumulation, nested GNOME Shell 1366×768, intensity 1.0
+
+- Manual checks passed (owner): snow on window edges, moves with windows, occlusion,
+  maximize, minimize/close, natural bank shape. No JS errors. Tracked-window count falls when
+  windows close (no leak).
+- `sim avg` 0.17–0.34 ms per frame, max 1.7–2.7 ms (bank repaints, see Phase 2 note). Paint avg
+  0.11–0.22 ms per layer.
+- GJS microbenchmark: 29.5 µs per step with 0 windows, 32.8 µs with 10, 45.8 µs with 30.

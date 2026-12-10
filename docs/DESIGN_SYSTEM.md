@@ -19,7 +19,9 @@
 | Snowbank fill | `#F4F8FC` top to `#DCE6F0` bottom gradient |
 | Snowbank edge | 1 px highlight `rgba(255,255,255,0.9)` along the top contour |
 | Snowbank shadow | Optional 2 px `rgba(80,100,130,0.15)` under the contour on windows |
-| Contour | Catmull-Rom / quadratic Bézier through smoothed column heights |
+| Contour | Midpoint Bézier through 5-tap-smoothed column heights |
+| Window banks | Rounded shoulders at the ends, underside drapes over 10 px rounded window corners, broad mounds (±40 % of depth), soft round-off where occluded |
+| Floor bank | Same contour with subtler mounds (±15 %) |
 
 Dark and light Shell styles use the same snow colours. Snow is white in both.
 

@@ -48,6 +48,8 @@ with a column width of `cw = 4 px` by default. Heights are in px.
   column to the lower one. This makes organic mounds and conserves mass exactly.
 - **Edge spill:** on window surfaces, columns at the ends lose excess over the slope limit
   as released particles (they fall off the edge).
+- **Edge taper (windows, implemented):** the per-column cap follows a quarter ellipse over
+  `max(12, 1.5·maxDepth)` px at each end. Snow over it spills (discarded until Phase 4 release).
 - **Cap:** `h[i] ≤ maxDepth` (setting; default 40 px for the floor, 16 px for windows).
   Excess is discarded. Discarding is the one intentional mass sink.
 - **Melt (optional):** a very slow uniform decay keeps the floor from becoming static. It is

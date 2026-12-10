@@ -9,6 +9,8 @@ export const KEYS = Object.freeze({
     maxFps: ['max-fps', 'int'],
     floorAccumulation: ['floor-accumulation', 'boolean'],
     maxSnowDepth: ['max-snow-depth', 'int'],
+    windowAccumulation: ['window-accumulation', 'boolean'],
+    windowSnowDepth: ['window-snow-depth', 'int'],
 });
 
 export class Settings {

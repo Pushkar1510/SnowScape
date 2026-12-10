@@ -99,3 +99,21 @@ test('World: floor placement, disabling and clearing', () => {
     w.setFloorY(9999);
     assert.equal(w.floorY, 300);
 });
+
+test('edge taper: rounded caps fall to zero at both ends, full depth in the middle', () => {
+    const hm = new Heightmap(400, 4, 16, {edgeTaper: 24});
+    const n = hm.columns;
+    assert.ok(hm.caps[0] < 0.5 * 16 && hm.caps[n - 1] < 0.5 * 16);
+    assert.equal(hm.caps[Math.floor(n / 2)], 16);
+    for (let i = 1; i < 6; i++) assert.ok(hm.caps[i] >= hm.caps[i - 1]); // monotone shoulder
+    for (let k = 0; k < 2000; k++) { hm.deposit(2 + (k * 37) % 396, 20); hm.relax(0.8, 0.5); }
+    for (let i = 0; i < n; i++) assert.ok(hm.h[i] <= hm.caps[i] + 1e-4, `col ${i}`);
+    close(hm.mass() + hm.discarded, 2000 * 20);
+    assert.ok(hm.h[0] < hm.h[Math.floor(n / 2)]);
+});
+
+test('no taper by default (floor keeps full-height ends)', () => {
+    const hm = new Heightmap(400, 4, 40);
+    assert.equal(hm.caps[0], 40);
+    assert.equal(hm.caps[hm.columns - 1], 40);
+});

@@ -53,6 +53,10 @@ export class World {
         this.floorY = height;  // y of the bare floor in region coordinates
         this.floor = new Heightmap(width, PARAMS.columnWidth, 40);
         this.settled = 0;      // px² deposited onto the floor (diagnostics / tests)
+        this.surfaceSettled = 0; // px² deposited onto window surfaces
+        this.surfaces = null;  // shared SurfaceSet (global coordinates), optional
+        this.originX = 0;      // region origin in global coordinates
+        this.originY = 0;
         this._accumulator = 0;
         this._spawnDebt = 0;
         this._steps = 0;
@@ -69,6 +73,12 @@ export class World {
     /** Place the bare floor at y (region coordinates), e.g. the work-area bottom. */
     setFloorY(y) {
         this.floorY = Math.max(0, Math.min(this.height, y));
+    }
+
+    /** Region origin in global (stage) coordinates, used for window surfaces. */
+    setOrigin(x, y) {
+        this.originX = x;
+        this.originY = y;
     }
 
     setFloorEnabled(enabled) {
@@ -124,6 +134,8 @@ export class World {
         const floor = this.floorEnabled ? this.floor : null;
         const floorY = this.floorY;
         const depositK = PARAMS.depositScale * Math.PI;
+        const surfaces = this.surfaces !== null && this.surfaces.list.length > 0 ? this.surfaces : null;
+        const ox = this.originX, oy = this.originY;
 
         for (let i = p.count - 1; i >= 0; i--) {
             const r = radius[i];
@@ -142,8 +154,18 @@ export class World {
             if (vy[i] > vTerm && ay > 0)
                 vy[i] = vTerm;
 
+            const prevY = y[i];
             x[i] += vx[i] * h;
             y[i] += vy[i] * h;
+
+            if (surfaces !== null) {
+                const area = depositK * r * r;
+                if (surfaces.tryLand(x[i] + ox, prevY + oy + 0.5 * r, y[i] + oy + 0.5 * r, area)) {
+                    this.surfaceSettled += area;
+                    p.remove(i);
+                    continue;
+                }
+            }
 
             if (x[i] < -P.wrapMargin)
                 x[i] += span;

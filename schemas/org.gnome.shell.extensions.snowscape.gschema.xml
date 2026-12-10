@@ -41,5 +41,16 @@
       <summary>Maximum floor snow depth</summary>
       <description>Height in pixels at which floor snowbanks stop growing.</description>
     </key>
+    <key name="window-accumulation" type="b">
+      <default>true</default>
+      <summary>Window accumulation</summary>
+      <description>Let snow settle on the exposed top edges of application windows.</description>
+    </key>
+    <key name="window-snow-depth" type="i">
+      <range min="4" max="40"/>
+      <default>16</default>
+      <summary>Maximum window snow depth</summary>
+      <description>Height in pixels at which snow on a window's top edge stops growing.</description>
+    </key>
   </schema>
 </schemalist>
