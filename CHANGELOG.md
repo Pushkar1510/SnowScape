@@ -4,6 +4,19 @@ All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — Phase 2 (floor accumulation)
+- `core/Heightmap`: column heightmap with spread deposit, angle-of-repose relaxation, depth
+  cap with discarded-mass accounting, and mass-preserving resize.
+- Flakes land on the floor (work-area bottom) and build snowbanks; `World.clearSnow()`.
+- `rendering/BankLayer`: smoothed Bézier snowbank with gradient and highlight, drawn in a thin
+  Cairo strip at most 10 times a second, only when it changes.
+- Settings keys: `floor-accumulation`, `max-snow-depth`.
+- 8 new unit tests (24 total), including mass conservation.
+- `SNOWSCAPE_INTENSITY` option for `scripts/nested-shell.sh`.
+
+### Verified — Phase 2
+- Nested GNOME Shell 46 runtime test passed (see PERFORMANCE.md baselines).
+
 ### Changed — rendering (option B)
 - Flakes are now drawn on the GPU as Cogl textured quads from one soft sprite texture,
   replacing full-screen Cairo repainting. Debug stats now report simulation and paint cost separately.

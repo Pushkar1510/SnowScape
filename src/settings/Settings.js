@@ -7,6 +7,8 @@ export const KEYS = Object.freeze({
     fallSpeed: ['fall-speed', 'double'],
     windStrength: ['wind-strength', 'double'],
     maxFps: ['max-fps', 'int'],
+    floorAccumulation: ['floor-accumulation', 'boolean'],
+    maxSnowDepth: ['max-snow-depth', 'int'],
 });
 
 export class Settings {

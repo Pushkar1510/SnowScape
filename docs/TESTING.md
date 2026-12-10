@@ -60,6 +60,11 @@ How isolation works:
 - [ ] `gsettings set org.gnome.shell.extensions.snowscape snow-intensity 1.0` (and
       `wind-strength -1`, `fall-speed 2`, `max-fps 30`) apply live (Phase 1). Inside the nested shell use
       `GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/snowscape@pushkar.github/schemas`
+- [ ] Snow piles up at the bottom as a smooth bank with a soft top highlight (Phase 2). Speed it up with
+      `snow-intensity 1.0`
+- [ ] The bank stops growing at `max-snow-depth`; lowering it trims the bank live (Phase 2)
+- [ ] `floor-accumulation false` removes the bank and flakes fall off-screen (Phase 2)
+- [ ] Bank sits on top of a bottom dock if the dock is moved to the bottom (Phase 2)
 - [ ] Debug timing: `... debug-logging true`, then wait 60 s for a `frames:` log line (Phase 1)
 
 ## 5. Recovery

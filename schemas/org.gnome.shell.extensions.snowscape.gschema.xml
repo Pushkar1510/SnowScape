@@ -30,5 +30,16 @@
       <summary>Frame rate cap</summary>
       <description>Upper bound on snow animation frames per second.</description>
     </key>
+    <key name="floor-accumulation" type="b">
+      <default>true</default>
+      <summary>Floor accumulation</summary>
+      <description>Let snow pile up at the bottom of each monitor.</description>
+    </key>
+    <key name="max-snow-depth" type="i">
+      <range min="8" max="80"/>
+      <default>40</default>
+      <summary>Maximum floor snow depth</summary>
+      <description>Height in pixels at which floor snowbanks stop growing.</description>
+    </key>
   </schema>
 </schemalist>

@@ -96,3 +96,14 @@ Results are recorded in this file under "Baselines" with the date, commit and se
 - Manual checks passed: round soft flakes, drawn in front of windows, no artefacts, no JS errors.
 - fps (0.7–50) is again limited by the nested window's host throttling and is not meaningful.
 - Real-session CPU %, RSS and 60 FPS behaviour remain unmeasured (owner approval needed, or Phase 6).
+
+### 2026-12-10 — Phase 2 floor accumulation, nested GNOME Shell 1366×768, intensity 1.0
+
+- Manual checks passed: smooth bank forms at the bottom within minutes, flakes merge into it,
+  no JS errors.
+- `sim avg` 0.19–0.28 ms per frame (includes bank updates), **max ≈ 2.1 ms**. Paint avg
+  0.23–0.28 ms per layer (about 2× more flakes than the default intensity).
+- The ~2 ms maximum is the synchronous Cairo bank repaint (St.DrawingArea paints inside
+  `queue_repaint()`), at most 10 times a second. It is affordable (16.7 ms frame budget), but
+  it is now the largest single cost. **Phase 6 follow-up:** lower the redraw rate, coarsen
+  the contour (one curve per 2 columns), or move banks to Cogl geometry.

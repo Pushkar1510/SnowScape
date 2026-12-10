@@ -22,8 +22,7 @@ Read the relevant docs first:
 
 - Work only on the **currently approved phase**. Do not implement features from later
   phases, even partially, without explicit owner approval.
-- Current status: **Phases 0–1 complete. Rendering switched to Cogl sprites (option B,
-  owner-approved); verified in the nested shell. Phase 2 NOT approved.**
+- Current status: **Phases 0–2 complete (verified in the nested shell). Phase 3 NOT approved.**
 - At the end of each phase: update the affected docs and `CHANGELOG.md`, and report
   static validation, automated tests and runtime tests **separately**. Never claim a
   runtime test passed unless it was actually run.

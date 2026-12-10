@@ -37,7 +37,10 @@ x  += vx*h ; y  += vy*h
 Each surface (monitor floor, window top edge) owns a `Float32Array` of column heights,
 with a column width of `cw = 4 px` by default. Heights are in px.
 
-- **Deposit:** a flake that crosses `surfaceY - h[i]` within the surface span is removed
+- **Deposit (implemented, Phase 2):** a flake lands when `y + r/2 ≥ floorY − heightAt(x)`
+  and adds `depositScale · π r²` px² (default `depositScale = 0.5`). At default intensity on
+  1920×1080, the average depth reaches ~10 px after 5 min, ~20 px after 10 min and the cap after
+  ~20 min. Relaxation runs every 2 steps. Original spec: a flake that crosses `surfaceY - h[i]` within the surface span is removed
   and adds `Δh = mass / cw` to column `i`. Deposits are spread with a small kernel
   (0.25, 0.5, 0.25) for a soft look.
 - **Angle of repose / relaxation:** each step (or every k steps), if

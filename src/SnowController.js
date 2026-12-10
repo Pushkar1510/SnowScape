@@ -6,6 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {World} from './core/World.js';
 import {MonitorTracker} from './desktop/MonitorTracker.js';
+import {BankLayer} from './rendering/BankLayer.js';
 import {FrameClock} from './rendering/FrameClock.js';
 import {SnowLayer} from './rendering/SnowLayer.js';
 import {Settings} from './settings/Settings.js';
@@ -39,6 +40,8 @@ export class SnowController {
         this._monitors = new MonitorTracker(() => this._rebuildLayers());
         this._disposer.add(() => this._monitors.destroy());
 
+        this._disposer.connect(global.display, 'workareas-changed', () => this._updateFloors());
+
         this._disposer.connect(Main.overview, 'showing', () => this._setPaused(true));
         this._disposer.connect(Main.overview, 'hidden', () => this._setPaused(false));
 
@@ -57,31 +60,52 @@ export class SnowController {
                 seed: (Date.now() + monitor.index * 7919) >>> 0,
             });
             const layer = new SnowLayer(world, monitor);
+            layer.monitor = monitor;
+            layer.bank = new BankLayer(world);
             this._container.add_child(layer.actor);
+            this._container.add_child(layer.bank.actor); // banks above falling flakes
             this._layers.push(layer);
         }
         this._applySettings();
+        this._updateFloors();
+    }
+
+    // Floor = bottom of the monitor's work area, so snow rests on top of a bottom dock/panel.
+    _updateFloors() {
+        for (const layer of this._layers) {
+            const m = layer.monitor;
+            const wa = Main.layoutManager.getWorkAreaForMonitor(m.index);
+            layer.world.setFloorY(wa.y + wa.height - m.y);
+            layer.bank.setGeometry(m);
+        }
     }
 
     _destroyLayers() {
-        for (const layer of this._layers)
+        for (const layer of this._layers) {
+            layer.bank.destroy();
             layer.destroy();
+        }
         this._layers.length = 0;
     }
 
-    _applySettings() {
+    _applySettings(name = null) {
         const v = this._settings.values;
         for (const {world} of this._layers) {
             world.intensity = v.intensity;
             world.speed = v.fallSpeed;
             world.wind.strength = v.windStrength;
+            world.setFloorEnabled(v.floorAccumulation);
+            if (world.floor.maxDepth !== v.maxSnowDepth)
+                world.floor.setMaxDepth(v.maxSnowDepth);
         }
+        if (name === 'maxSnowDepth')
+            this._updateFloors();
         this._clock.setMaxFps(v.maxFps);
     }
 
     _onSettingChanged(name) {
         if (name !== 'debugLogging')
-            this._applySettings();
+            this._applySettings(name);
         this._debug(`setting changed: ${name}`);
     }
 
@@ -98,6 +122,7 @@ export class SnowController {
         for (let i = 0; i < layers.length; i++) {
             layers[i].world.advance(dt);
             layers[i].queueRedraw();
+            layers[i].bank.update(dt);
         }
     }
 

@@ -2,6 +2,7 @@
 // Fixed timestep with an accumulator; the steady-state step allocates nothing.
 // See docs/PHYSICS.md for the model.
 
+import {Heightmap} from './Heightmap.js';
 import {ParticlePool} from './ParticlePool.js';
 import {Wind} from './Wind.js';
 import {Random} from '../utils/Random.js';
@@ -21,6 +22,11 @@ export const PARAMS = Object.freeze({
     flutterAmp: 18,       // px/s
     spawnPerPx: 0.012,    // flakes/s per px of width at intensity 1
     wrapMargin: 20,       // px
+    columnWidth: 4,       // px per floor heightmap column
+    depositScale: 0.5,    // settled area per flake = depositScale · π r² (px²)
+    slopeMax: 0.8,        // angle of repose (height change per px)
+    relaxRate: 0.5,
+    relaxEvery: 2,        // steps between relaxation passes
 });
 
 const TWO_PI = Math.PI * 2;
@@ -43,13 +49,36 @@ export class World {
         this.intensity = 0.5;  // 0 … 1
         this.speed = 1;        // fall speed multiplier
         this.limit = capacity; // soft cap ≤ capacity (adaptive / battery saver)
+        this.floorEnabled = true;
+        this.floorY = height;  // y of the bare floor in region coordinates
+        this.floor = new Heightmap(width, PARAMS.columnWidth, 40);
+        this.settled = 0;      // px² deposited onto the floor (diagnostics / tests)
         this._accumulator = 0;
         this._spawnDebt = 0;
+        this._steps = 0;
     }
 
     resize(width, height) {
         this.width = width;
         this.height = height;
+        this.floor.resize(width);
+        if (this.floorY > height)
+            this.floorY = height;
+    }
+
+    /** Place the bare floor at y (region coordinates), e.g. the work-area bottom. */
+    setFloorY(y) {
+        this.floorY = Math.max(0, Math.min(this.height, y));
+    }
+
+    setFloorEnabled(enabled) {
+        this.floorEnabled = enabled;
+        if (!enabled)
+            this.floor.clear();
+    }
+
+    clearSnow() {
+        this.floor.clear();
     }
 
     setLimit(n) {
@@ -92,6 +121,9 @@ export class World {
         const windGlobal = this.wind.global(t);
         const ay0 = P.gravity * speed;
         const halfT = 0.5 * t;
+        const floor = this.floorEnabled ? this.floor : null;
+        const floorY = this.floorY;
+        const depositK = PARAMS.depositScale * Math.PI;
 
         for (let i = p.count - 1; i >= 0; i--) {
             const r = radius[i];
@@ -118,9 +150,22 @@ export class World {
             else if (x[i] > this.width + P.wrapMargin)
                 x[i] -= span;
 
+            if (floor !== null && x[i] >= 0 && x[i] < this.width) {
+                // Land when the flake's lower half touches the snow surface (or bare floor).
+                if (y[i] + 0.5 * r >= floorY - floor.heightAt(x[i])) {
+                    const area = depositK * r * r;
+                    floor.deposit(x[i], area);
+                    this.settled += area;
+                    p.remove(i);
+                    continue;
+                }
+            }
             if (y[i] - r > bottom)
-                p.remove(i); // Phase 2 will deposit onto the floor heightmap instead
+                p.remove(i);
         }
+
+        if (floor !== null && ++this._steps % PARAMS.relaxEvery === 0)
+            floor.relax(PARAMS.slopeMax, PARAMS.relaxRate);
     }
 
     _spawn(h) {

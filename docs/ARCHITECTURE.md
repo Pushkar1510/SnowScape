@@ -39,7 +39,7 @@ GNOME APIs. `prefs.js` runs in a separate GTK process and must not import Shell/
 | `rendering/SnowLayer.js` | Non-reactive overlay actor per monitor | 1 |
 | `rendering/SnowLayer.js` (`SnowActor`) | Draws particles as Cogl sprites | 1 |
 | `rendering/flakeSprite.js` | Pure-JS soft flake texture generator | 1 |
-| `rendering/BankPainter.js` | Draws smoothed heightmaps as filled curves | 2 |
+| `rendering/BankLayer.js` | Draws the floor heightmap as a smoothed Bézier snowbank with a gradient (Cairo, thin strip, ≤ 10 Hz, only when dirty) | 2 |
 | `rendering/FrameClock.js` | Frame driving, FPS cap, frame-time measurement | 1 |
 | `SnowController.js` | Composition root: settings, monitors, worlds, layers, clock | 1 |
 | `settings/Settings.js` | Typed wrapper over `Gio.Settings`, change subscriptions | 1/5 |
@@ -113,4 +113,6 @@ only when their heightmap is dirty.
 | D8 | Overview pauses the simulation and hides the layer | Saves CPU; overview covers it anyway |
 | D9 | One `World` per monitor, re-created on `monitors-changed` | Simple and independent; snow resets on hotplug (acceptable) |
 | D10 | Flakes drawn as Cogl textured quads (`SnowActor.vfunc_paint`, one `draw_rectangle` per flake, 1 sprite texture, 3 tinted pipelines) | Cairo full-surface repaint measured at ~1 ms/frame + monitor-sized texture upload; quads cost scales with flake count, not screen area. `PaintNode.add_texture_rectangles` avoided: its GI length annotation would cause an out-of-bounds read |
+| D11 | Floor = bottom of the monitor's work area (`getWorkAreaForMonitor`, updated on `workareas-changed`) | Snow rests on top of a bottom dock/panel instead of hiding behind it |
+| D12 | Banks use Cairo in a strip (width × maxDepth+6 px), repainted ≤ 10 Hz when dirty | Banks change slowly; smooth curves and gradients are easy in Cairo; upload is ~1/20 of full-screen and infrequent |
 | D7 | HTTPS + repo-local credential helper for Git | Personal account isolation (see GITHUB_SETUP.md) |
