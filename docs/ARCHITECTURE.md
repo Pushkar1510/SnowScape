@@ -43,6 +43,8 @@ GNOME APIs. `prefs.js` runs in a separate GTK process and must not import Shell/
 | `rendering/FrameClock.js` | Frame driving, FPS cap, frame-time measurement | 1 |
 | `SnowController.js` | Composition root: settings, monitors, worlds, layers, clock | 1 |
 | `settings/Settings.js` | Typed wrapper over `Gio.Settings`, change subscriptions | 1/5 |
+| `desktop/PanelIndicator.js` | Top-bar menu (PanelMenu.Button): Snowfall toggle, Clear Snow, Preferences; glass blur | 5 |
+| `settings/prefsStyle.js` | Frosted-ice CSS for prefs, scoped to `.snowscape-prefs` | 5 |
 | `utils/Disposer.js` | Tracks signal ids / sources / actors; disposes in reverse order | 0–1 |
 
 ## 3. Data flow per frame

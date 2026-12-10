@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
   <schema id="org.gnome.shell.extensions.snowscape" path="/org/gnome/shell/extensions/snowscape/">
+    <key name="snowfall-enabled" type="b">
+      <default>true</default>
+      <summary>Snowfall enabled</summary>
+      <description>When off, snow is paused and hidden; settled snow is kept.</description>
+    </key>
+    <key name="show-indicator" type="b">
+      <default>true</default>
+      <summary>Show top-bar indicator</summary>
+      <description>Show the SnowScape snowflake menu in the top bar.</description>
+    </key>
     <key name="debug-logging" type="b">
       <default>false</default>
       <summary>Debug logging</summary>

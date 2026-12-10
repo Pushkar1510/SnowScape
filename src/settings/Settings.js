@@ -2,6 +2,7 @@
 // One 'changed' connection; values are read once per change, never per frame.
 
 export const KEYS = Object.freeze({
+    snowfallEnabled: ['snowfall-enabled', 'boolean'],
     debugLogging: ['debug-logging', 'boolean'],
     intensity: ['snow-intensity', 'double'],
     fallSpeed: ['fall-speed', 'double'],

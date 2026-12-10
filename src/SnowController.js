@@ -64,11 +64,20 @@ export class SnowController {
         this._disposer.add(() => this._windows.destroy());
 
         this._disposer.connect(global.display, 'workareas-changed', () => this._updateFloors());
-        this._disposer.connect(Main.overview, 'showing', () => this._setPaused(true));
-        this._disposer.connect(Main.overview, 'hidden', () => this._setPaused(false));
+        this._disposer.connect(Main.overview, 'showing', () => this._updatePaused(true));
+        this._disposer.connect(Main.overview, 'hidden', () => this._updatePaused(false));
 
         this._rebuildLayers();
-        this._setPaused(Main.overview.visible);
+        this._updatePaused();
+    }
+
+    /** Remove all falling and settled snow (panel "Clear Snow" action). */
+    clearSnow() {
+        for (const {world} of this._layers) {
+            world.clear();
+            world.clearSnow();
+        }
+        this._surfaces.clearSnow();
     }
 
     _rebuildLayers() {
@@ -189,12 +198,17 @@ export class SnowController {
     }
 
     _onSettingChanged(name) {
-        if (name !== 'debugLogging')
+        if (name === 'snowfallEnabled')
+            this._updatePaused(this._overviewVisible);
+        else if (name !== 'debugLogging')
             this._applySettings(name);
         this._debug(`setting changed: ${name}`);
     }
 
-    _setPaused(paused) {
+    // Paused while the overview is open or snowfall is switched off (settled snow is kept).
+    _updatePaused(overviewVisible = Main.overview.visible) {
+        this._overviewVisible = overviewVisible;
+        const paused = overviewVisible || !this._settings.values.snowfallEnabled;
         this._container.visible = !paused;
         if (paused)
             this._clock.stop();

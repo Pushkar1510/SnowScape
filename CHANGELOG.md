@@ -4,6 +4,20 @@ All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — Phase 5 (preferences and customization)
+- Top-bar snowflake menu (`desktop/PanelIndicator`): Snowfall switch, Clear Snow,
+  Preferences. Glassmorphism look via `Shell.BlurEffect` (background mode) and scoped
+  `.snowscape-menu` styles.
+- Libadwaita preferences: Snowfall, Accumulation and General pages; live two-way bindings;
+  About with a project link and Reset to defaults. Frosted-ice theme (`settings/prefsStyle.js`),
+  scoped to SnowScape's window and removed on close; dark variant.
+- Settings keys `snowfall-enabled` (pause and hide, settled snow kept) and `show-indicator`.
+- Symbolic snowflake icon (`assets/`).
+
+### Verified — Phase 5
+- Nested GNOME Shell 46 runtime test passed (owner): menu, toggle, Clear Snow, preferences,
+  indicator hiding, frosted and glass styles; no JS errors.
+
 ### Added — Phase 4 (interactive window physics)
 - `core/Release`: settled snow becomes falling clumps; bounded particle count with mass
   conserved via heavier clumps, floor fallback when no slot is free.

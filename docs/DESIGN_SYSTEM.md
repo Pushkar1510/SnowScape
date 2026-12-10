@@ -35,6 +35,15 @@ An `Adw.PreferencesWindow` with these pages:
 - **Performance:** Battery saver (auto/on/off), FPS cap, Pause on fullscreen.
 - **About:** Version, project link, "Reset to defaults".
 
+## 3b. Implemented themes (Phase 5)
+
+- **Panel menu (glassmorphism):** `Shell.BlurEffect` (background, radius 40, brightness 0.75)
+  on the menu box. Fill `rgba(255,255,255,0.10)`, 1 px `rgba(255,255,255,0.24)` border,
+  14 px radius, items with a 10 px radius and white hover tints.
+- **Preferences (frosted ice):** translucent icy gradient window, milky boxed lists with
+  bright edges, icy-blue switches and headings, dark variant. GNOME 46 provides no client-side
+  background blur, so it is translucency only, ~80 % opaque for legibility.
+
 ## 4. Panel indicator (Phase 5)
 
 A `PanelMenu.Button` with a symbolic snowflake icon (`assets/`) and a menu containing:
