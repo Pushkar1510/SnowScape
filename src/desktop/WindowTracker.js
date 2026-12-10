@@ -52,16 +52,17 @@ export class WindowTracker {
     }
 
     /**
-     * Visible windows on the active workspace, bottom→top, as plain geometry.
-     * `eligible` marks windows whose top edge can hold snow.
-     * @returns {Array<{id:number,x:number,y:number,width:number,height:number,eligible:boolean}>}
+     * Non-minimized windows, bottom→top, as plain geometry. `active` marks windows on the
+     * active workspace (only those are visible and occlude); `eligible` marks windows whose
+     * top edge can hold snow.
+     * @returns {Array<{id:number,x:number,y:number,width:number,height:number,eligible:boolean,active:boolean}>}
      */
     snapshot() {
         this.dirty = false;
         const ws = global.workspace_manager.get_active_workspace();
         const visible = [];
         for (const win of this._windows.keys()) {
-            if (win.minimized || !win.located_on_workspace(ws))
+            if (win.minimized)
                 continue;
             if (win.get_window_type() === Meta.WindowType.DESKTOP)
                 continue;
@@ -73,7 +74,10 @@ export class WindowTracker {
             const eligible = SNOW_TYPES.has(win.get_window_type()) &&
                 !win.is_fullscreen() &&
                 win.get_maximized() !== Meta.MaximizeFlags.BOTH;
-            out.push({id: win.get_id(), x: r.x, y: r.y, width: r.width, height: r.height, eligible});
+            out.push({
+                id: win.get_id(), x: r.x, y: r.y, width: r.width, height: r.height,
+                eligible, active: win.located_on_workspace(ws),
+            });
         }
         return out;
     }

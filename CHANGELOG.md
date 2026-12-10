@@ -4,6 +4,20 @@ All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — Phase 4 (interactive window physics)
+- `core/Release`: settled snow becomes falling clumps; bounded particle count with mass
+  conserved via heavier clumps, floor fallback when no slot is free.
+- `core/WindowSnow`: shake-shedding (smoothed acceleration threshold), edge spill off
+  rounded ends, and release of whole banks on minimize, close and maximize. 200-particle frame budget.
+- Heightmap spill accounting, anchored resize (snow stays on the fixed side, the cut part
+  spills), fractional removal. Particles carry mass and a no-landing timer.
+- Off-workspace windows keep their snow (dormant surfaces).
+- 6 new unit tests (38 total), including end-to-end mass conservation.
+
+### Verified — Phase 4
+- Nested GNOME Shell 46 runtime test passed (owner): drag, shake, resize, minimize, maximize,
+  close, snow landing on lower windows; no JS errors.
+
 ### Added — Phase 3 (window accumulation)
 - `desktop/WindowTracker`: Meta.Window tracking with dirty-flag snapshots in stacking order;
   every per-window signal is disconnected on `unmanaged` and on disable.

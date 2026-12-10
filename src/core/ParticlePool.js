@@ -15,10 +15,12 @@ export class ParticlePool {
         this.radius = new Float32Array(capacity);
         this.phase = new Float32Array(capacity);
         this.vterm = new Float32Array(capacity); // cached base terminal velocity
+        this.mass = new Float32Array(capacity);  // snow carried (px²), deposited on landing
+        this.noLand = new Float32Array(capacity); // s during which surfaces are ignored
     }
 
     /** @returns {number} index of the new particle, or -1 if full */
-    spawn(x, y, vx, vy, radius, phase, vterm = 0) {
+    spawn(x, y, vx, vy, radius, phase, vterm = 0, mass = 0, noLand = 0) {
         if (this.count >= this.capacity)
             return -1;
         const i = this.count++;
@@ -29,6 +31,8 @@ export class ParticlePool {
         this.radius[i] = radius;
         this.phase[i] = phase;
         this.vterm[i] = vterm;
+        this.mass[i] = mass;
+        this.noLand[i] = noLand;
         return i;
     }
 
@@ -42,7 +46,21 @@ export class ParticlePool {
             this.radius[i] = this.radius[last];
             this.phase[i] = this.phase[last];
             this.vterm[i] = this.vterm[last];
+            this.mass[i] = this.mass[last];
+            this.noLand[i] = this.noLand[last];
         }
+    }
+
+    get free() {
+        return this.capacity - this.count;
+    }
+
+    /** Total mass carried by live particles (px²). */
+    totalMass() {
+        let m = 0;
+        for (let i = 0; i < this.count; i++)
+            m += this.mass[i];
+        return m;
     }
 
     clear() {

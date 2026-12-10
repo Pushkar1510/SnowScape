@@ -78,7 +78,7 @@ test('World: snow accumulates on a window edge and stays within its depth cap', 
     const hm = set.get(1).heightmap;
     assert.ok(hm.mass() > 0);
     assert.ok(hm.peak() <= 12);
-    assert.ok(Math.abs(hm.mass() + hm.discarded - w.surfaceSettled) < 1e-2 * w.surfaceSettled);
+    assert.ok(Math.abs(hm.mass() + hm.discarded + hm.spillLeft + hm.spillRight - w.surfaceSettled) < 1e-2 * w.surfaceSettled);
 });
 
 test('World: surfaces use global coordinates via the region origin', () => {

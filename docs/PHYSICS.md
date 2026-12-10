@@ -73,6 +73,16 @@ with a column width of `cw = 4 px` by default. Heights are in px.
   exposed ledge worth keeping) or kept if a panel is absent; decided in Phase 4.
 - **Minimize/close/unmanaged:** all mass is released.
 
+## 4b. Implemented parameters (Phase 4)
+
+- Shake: velocity EMA 0.5, |acceleration| EMA 0.3, shed above 9000 px/s², full rate
+  (3 × bank per second) at 24 000 px/s². Released snow inherits 60 % of the window velocity plus
+  ±25 px/s jitter, with a 0.25 s no-landing timer (0.15 s for edge spill, 0.05 s on removal).
+- Resize: `resizeAnchored`. The edge that did not move keeps its snow; columns cut off on the
+  moving side spill there.
+- Maximize/fullscreen: the window becomes ineligible and its bank is released.
+- Workspace switch: surfaces become dormant (kept, not drawn, not landed on).
+
 ## 5. Release and mass conservation
 
 `Release.emit(surface, columns, fraction, vInherit)`:

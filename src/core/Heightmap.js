@@ -6,7 +6,9 @@
 //
 // Optional edge taper (window ledges): the cap falls to zero at both ends along a
 // quarter-ellipse over `edgeTaper` px, so banks get rounded shoulders. Snow above the
-// tapered cap "slides off the edge" (counted in `discarded`; released as particles in Phase 4).
+// tapered cap "slides off the edge": it accumulates in `spillLeft` / `spillRight` (px²) for
+// the caller to release as falling particles. Only excess over the full depth cap (middle
+// columns) is discarded.
 
 export class Heightmap {
     /**
@@ -21,6 +23,8 @@ export class Heightmap {
         this.maxDepth = maxDepth;
         this.edgeTaper = edgeTaper;
         this.discarded = 0; // px² removed by the cap
+        this.spillLeft = 0;  // px² that slid off the left end, awaiting release
+        this.spillRight = 0; // px² that slid off the right end, awaiting release
         this.dirty = false; // set on any change; cleared by the renderer
         this._alloc(width);
     }
@@ -75,10 +79,79 @@ export class Heightmap {
     _capped(v, i) {
         const cap = this.caps[i];
         if (v > cap) {
-            this.discarded += (v - cap) * this.columnWidth;
+            const excess = (v - cap) * this.columnWidth;
+            if (cap < this.maxDepth - 1e-6) { // tapered end: the snow slides off that side
+                if (i < this.columns / 2)
+                    this.spillLeft += excess;
+                else
+                    this.spillRight += excess;
+            } else {
+                this.discarded += excess;
+            }
             return cap;
         }
         return v;
+    }
+
+    /**
+     * Resize keeping snow where it is on the side that did not move (window resize).
+     * Columns cut off on the moving side go to that side's spill; nothing is lost.
+     * @param {number} width
+     * @param {boolean} anchorRight true if the right edge stayed put (left edge moved)
+     */
+    resizeAnchored(width, anchorRight) {
+        if (width === this.width)
+            return;
+        const old = this.h;
+        const oldCols = this.columns;
+        this._alloc(width);
+        const n = this.columns;
+        const shift = anchorRight ? oldCols - n : 0; // old index = new index + shift
+        let cut = 0;
+        for (let j = 0; j < oldCols; j++) {
+            const i = j - shift;
+            if (i >= 0 && i < n)
+                this.h[i] = old[j];
+            else
+                cut += old[j] * this.columnWidth;
+        }
+        if (anchorRight)
+            this.spillLeft += cut;
+        else
+            this.spillRight += cut;
+        for (let i = 0; i < n; i++)
+            this.h[i] = this._capped(this.h[i], i);
+        this.dirty = true;
+    }
+
+    /** Take up to `max` px² of spill from one side (0 = left, 1 = right). */
+    takeSpill(side, max = Infinity) {
+        const have = side === 0 ? this.spillLeft : this.spillRight;
+        const taken = have < max ? have : max;
+        if (side === 0)
+            this.spillLeft -= taken;
+        else
+            this.spillRight -= taken;
+        return taken;
+    }
+
+    /**
+     * Remove `fraction` (0…1) of every column's snow, e.g. when shaken off.
+     * @returns {number} px² removed
+     */
+    removeFraction(fraction) {
+        if (!(fraction > 0))
+            return 0;
+        const f = fraction > 1 ? 1 : fraction;
+        let removed = 0;
+        for (let i = 0; i < this.columns; i++) {
+            const d = this.h[i] * f;
+            this.h[i] -= d;
+            removed += d;
+        }
+        if (removed > 0)
+            this.dirty = true;
+        return removed * this.columnWidth;
     }
 
     setMaxDepth(depth) {
@@ -177,6 +250,8 @@ export class Heightmap {
     }
 
     clear() {
+        this.spillLeft = 0;
+        this.spillRight = 0;
         this.h.fill(0);
         this.dirty = true;
     }

@@ -108,7 +108,8 @@ test('edge taper: rounded caps fall to zero at both ends, full depth in the midd
     for (let i = 1; i < 6; i++) assert.ok(hm.caps[i] >= hm.caps[i - 1]); // monotone shoulder
     for (let k = 0; k < 2000; k++) { hm.deposit(2 + (k * 37) % 396, 20); hm.relax(0.8, 0.5); }
     for (let i = 0; i < n; i++) assert.ok(hm.h[i] <= hm.caps[i] + 1e-4, `col ${i}`);
-    close(hm.mass() + hm.discarded, 2000 * 20);
+    close(hm.mass() + hm.discarded + hm.spillLeft + hm.spillRight, 2000 * 20);
+    assert.ok(hm.spillLeft > 0 && hm.spillRight > 0);
     assert.ok(hm.h[0] < hm.h[Math.floor(n / 2)]);
 });
 

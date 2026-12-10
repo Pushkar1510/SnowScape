@@ -116,3 +116,9 @@ Results are recorded in this file under "Baselines" with the date, commit and se
 - `sim avg` 0.17–0.34 ms per frame, max 1.7–2.7 ms (bank repaints, see Phase 2 note). Paint avg
   0.11–0.22 ms per layer.
 - GJS microbenchmark: 29.5 µs per step with 0 windows, 32.8 µs with 10, 45.8 µs with 30.
+
+### 2026-12-10 — Phase 4 interactive window physics, nested GNOME Shell, intensity 1.0
+
+- Owner manual checks passed. 0 JS errors.
+- `sim avg` 0.26–0.38 ms (includes release and bank work), max ≈ 2.9 ms. Paint avg 0.23–0.26 ms
+  per layer (more particles while clumps fall).

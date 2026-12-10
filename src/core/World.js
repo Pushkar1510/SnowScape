@@ -55,6 +55,8 @@ export class World {
         this.settled = 0;      // px² deposited onto the floor (diagnostics / tests)
         this.surfaceSettled = 0; // px² deposited onto window surfaces
         this.surfaces = null;  // shared SurfaceSet (global coordinates), optional
+        this.spawned = 0;      // px² of snow created by snowfall (mass bookkeeping)
+        this.lost = 0;         // px² that left the region (fell off-screen / no floor)
         this.originX = 0;      // region origin in global coordinates
         this.originY = 0;
         this._accumulator = 0;
@@ -91,6 +93,32 @@ export class World {
         this.floor.clear();
     }
 
+    /** Free particle slots under the current soft limit. */
+    freeSlots() {
+        return Math.max(0, this.limit - this.particles.count);
+    }
+
+    /**
+     * Spawn a released clump (snow shaken or dropped from a window) at region coordinates.
+     * Its radius follows its mass; `noLand` seconds keep it from re-landing on a surface.
+     * @returns {boolean} false if the pool is full (caller keeps the mass)
+     */
+    spawnReleased(x, y, vx, vy, mass, noLand = 0.25) {
+        const P = PARAMS;
+        let r = Math.sqrt(mass / (P.depositScale * Math.PI));
+        r = r < 1.2 ? 1.2 : r > 5 ? 5 : r;
+        const vt = Math.min(P.vTermMax, Math.max(P.vTermMin, P.vTermRef * Math.sqrt(r / P.rRef)));
+        return this.particles.spawn(x, y, vx, vy, r, this.random.range(0, TWO_PI), vt, mass, noLand) >= 0;
+    }
+
+    /** Put mass straight onto the floor below x (fallback when no particle slot is free). */
+    depositToFloor(x, mass) {
+        if (this.floorEnabled && this.floor.deposit(Math.min(this.width - 1, Math.max(0, x)), mass))
+            this.settled += mass;
+        else
+            this.lost += mass;
+    }
+
     setLimit(n) {
         this.limit = Math.max(0, Math.min(this.particles.capacity, n | 0));
     }
@@ -122,7 +150,7 @@ export class World {
         this._spawn(h);
 
         const p = this.particles;
-        const {x, y, vx, vy, radius, phase, vterm} = p;
+        const {x, y, vx, vy, radius, phase, vterm, mass, noLand} = p;
         const P = PARAMS;
         const t = this.time;
         const bottom = this.height;
@@ -133,7 +161,6 @@ export class World {
         const halfT = 0.5 * t;
         const floor = this.floorEnabled ? this.floor : null;
         const floorY = this.floorY;
-        const depositK = PARAMS.depositScale * Math.PI;
         const surfaces = this.surfaces !== null && this.surfaces.list.length > 0 ? this.surfaces : null;
         const ox = this.originX, oy = this.originY;
 
@@ -158,10 +185,12 @@ export class World {
             x[i] += vx[i] * h;
             y[i] += vy[i] * h;
 
-            if (surfaces !== null) {
-                const area = depositK * r * r;
-                if (surfaces.tryLand(x[i] + ox, prevY + oy + 0.5 * r, y[i] + oy + 0.5 * r, area)) {
-                    this.surfaceSettled += area;
+            if (noLand[i] > 0) {
+                noLand[i] -= h;
+            } else if (surfaces !== null) {
+                const m = mass[i];
+                if (surfaces.tryLand(x[i] + ox, prevY + oy + 0.5 * r, y[i] + oy + 0.5 * r, m)) {
+                    this.surfaceSettled += m;
                     p.remove(i);
                     continue;
                 }
@@ -175,15 +204,17 @@ export class World {
             if (floor !== null && x[i] >= 0 && x[i] < this.width) {
                 // Land when the flake's lower half touches the snow surface (or bare floor).
                 if (y[i] + 0.5 * r >= floorY - floor.heightAt(x[i])) {
-                    const area = depositK * r * r;
-                    floor.deposit(x[i], area);
-                    this.settled += area;
+                    const m = mass[i];
+                    floor.deposit(x[i], m);
+                    this.settled += m;
                     p.remove(i);
                     continue;
                 }
             }
-            if (y[i] - r > bottom)
+            if (y[i] - r > bottom) {
+                this.lost += mass[i];
                 p.remove(i);
+            }
         }
 
         if (floor !== null && ++this._steps % PARAMS.relaxEvery === 0)
@@ -202,6 +233,7 @@ export class World {
             const u = rnd.next();
             const r = P.radiusMin + (P.radiusMax - P.radiusMin) * u * u;
             const vt = P.vTermRef * Math.sqrt(r / P.rRef);
+            const m = P.depositScale * Math.PI * r * r;
             p.spawn(
                 rnd.range(-P.wrapMargin, this.width + P.wrapMargin),
                 -r - rnd.range(0, 30),
@@ -209,7 +241,9 @@ export class World {
                 P.vTermMin * 0.5 * this.speed,
                 r,
                 rnd.range(0, TWO_PI),
-                vt < P.vTermMin ? P.vTermMin : vt > P.vTermMax ? P.vTermMax : vt);
+                vt < P.vTermMin ? P.vTermMin : vt > P.vTermMax ? P.vTermMax : vt,
+                m, 0);
+            this.spawned += m;
         }
     }
 }

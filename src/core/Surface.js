@@ -6,6 +6,16 @@ import {Heightmap} from './Heightmap.js';
 
 export const edgeTaperFor = maxDepth => Math.max(12, 1.5 * maxDepth);
 
+// Shake detection (see docs/PHYSICS.md §4). Velocity and |acceleration| are smoothed with
+// exponential moving averages because window positions update at irregular input rates.
+export const MOTION = Object.freeze({
+    velocitySmoothing: 0.5,  // EMA weight of the newest velocity sample
+    accelSmoothing: 0.3,     // EMA weight of the newest |acceleration| sample
+    shedAccel: 9000,         // px/s²: below this, snow stays put
+    shedAccelRange: 15000,   // px/s² above shedAccel for the full shed rate
+    shedRate: 3,             // fraction of the bank per second at full shaking
+});
+
 export class Surface {
     constructor(id, x, y, width, columnWidth = 4, maxDepth = 16) {
         this.id = id;
@@ -15,6 +25,34 @@ export class Surface {
         this.heightmap = new Heightmap(width, columnWidth, maxDepth, {edgeTaper: edgeTaperFor(maxDepth)});
         this.exposed = new Uint8Array(this.heightmap.columns).fill(1); // 1 = not covered
         this.order = 0;       // stacking index, higher = closer to the viewer
+        this._px = x;         // position at the previous motion update
+        this._py = y;
+        this.vx = 0;          // smoothed window velocity (px/s)
+        this.vy = 0;
+        this._accel = 0;      // smoothed |acceleration| (px/s²)
+    }
+
+    /**
+     * Update smoothed motion from the current position.
+     * @returns {number} fraction of the bank to shed this frame (0 when calm)
+     */
+    updateMotion(dt) {
+        if (!(dt > 0))
+            return 0;
+        const M = MOTION;
+        const ivx = (this.x - this._px) / dt, ivy = (this.y - this._py) / dt;
+        this._px = this.x;
+        this._py = this.y;
+        const nvx = this.vx + M.velocitySmoothing * (ivx - this.vx);
+        const nvy = this.vy + M.velocitySmoothing * (ivy - this.vy);
+        const a = Math.hypot(nvx - this.vx, nvy - this.vy) / dt;
+        this.vx = nvx;
+        this.vy = nvy;
+        this._accel += M.accelSmoothing * (a - this._accel);
+        const over = (this._accel - M.shedAccel) / M.shedAccelRange;
+        if (over <= 0)
+            return 0;
+        return (over > 1 ? 1 : over) * M.shedRate * dt;
     }
 
     get width() {
@@ -22,12 +60,15 @@ export class Surface {
     }
 
     setGeometry(x, y, width) {
-        this.x = x;
-        this.y = y;
         if (width !== this.heightmap.width) {
-            this.heightmap.resize(width);
+            // Keep snow on the edge that stayed put; cut-off snow spills off the moving side.
+            const rightEdgeKept = Math.abs((x + width) - (this.x + this.heightmap.width)) < 1;
+            const anchorRight = x !== this.x && rightEdgeKept;
+            this.heightmap.resizeAnchored(width, anchorRight);
             this.exposed = new Uint8Array(this.heightmap.columns).fill(1);
         }
+        this.x = x;
+        this.y = y;
     }
 
     /**

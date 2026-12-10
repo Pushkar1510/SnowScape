@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {SurfaceSet} from './core/SurfaceSet.js';
+import {WindowSnow} from './core/WindowSnow.js';
 import {World, PARAMS} from './core/World.js';
 import {MonitorTracker} from './desktop/MonitorTracker.js';
 import {WindowTracker} from './desktop/WindowTracker.js';
@@ -35,6 +36,8 @@ export class SnowController {
             maxDepth: this._settings.values.windowSnowDepth,
         });
 
+        this._windowSnow = new WindowSnow(this._surfaces, (gx, gy) => this._worldAt(gx, gy));
+
         // Non-reactive container directly above the window group: over application
         // windows, below popup menus, the top panel, the overview and the lock shield.
         // Children (bottom→top): per-monitor flakes + floor banks, then window banks.
@@ -49,7 +52,8 @@ export class SnowController {
 
         this._clock = new FrameClock(this._container, dt => this._onFrame(dt), {
             log: msg => this._debug(`${msg}, ${this._paintStats()}, ` +
-                `windows ${this._windows.trackedCount} tracked / ${this._surfaces.list.length} with snow`),
+                `windows ${this._windows.trackedCount} tracked / ${this._surfaces.list.length} with snow / ` +
+                `${this._surfaces.dormantCount} dormant, released ${Math.round(this._windowSnow.released)} px²`),
         });
         this._disposer.add(() => this._clock.destroy());
 
@@ -108,12 +112,35 @@ export class SnowController {
         this._layers.length = 0;
     }
 
-    // Apply the latest window snapshot: create/move/destroy per-window banks.
+    // World whose monitor contains a global point (nearest monitor if none does).
+    _worldAt(gx, gy) {
+        let best = null, bestD = Infinity;
+        for (const layer of this._layers) {
+            const m = layer.monitor;
+            const dx = gx < m.x ? m.x - gx : gx >= m.x + m.width ? gx - m.x - m.width + 1 : 0;
+            const dy = gy < m.y ? m.y - gy : gy >= m.y + m.height ? gy - m.y - m.height + 1 : 0;
+            const d = dx + dy;
+            if (d < bestD) {
+                bestD = d;
+                best = layer.world;
+            }
+        }
+        return best;
+    }
+
+    // Apply the latest window snapshot: create/move/destroy per-window banks, and drop the
+    // snow of windows that were closed, minimized or maximized.
     _syncWindows() {
         const removed = this._surfaces.sync(this._windows.snapshot());
-        for (const s of removed) {
-            this._windowBanks.get(s.id)?.destroy();
-            this._windowBanks.delete(s.id);
+        this._windowSnow.releaseRemoved(removed);
+        // Remove banks of surfaces that are no longer live (released, or dormant on another
+        // workspace; dormant ones get a fresh bank when their window comes back).
+        const live = new Set(this._surfaces.list.map(sf => sf.id));
+        for (const [id, bank] of this._windowBanks) {
+            if (!live.has(id)) {
+                bank.destroy();
+                this._windowBanks.delete(id);
+            }
         }
         const enabled = this._settings.values.windowAccumulation;
         for (const s of this._surfaces.list) {
@@ -178,6 +205,7 @@ export class SnowController {
     _onFrame(dt) {
         if (this._windows.dirty)
             this._syncWindows();
+        this._windowSnow.update(dt); // shake-shedding and edge spill (before worlds step)
 
         const layers = this._layers;
         for (let i = 0; i < layers.length; i++) {
@@ -215,6 +243,7 @@ export class SnowController {
         this._windowBanks = null;
         this._windowBankList = null;
         this._surfaces = null;
+        this._windowSnow = null;
         this._container = null;
         this._windowBankGroup = null;
         this._clock = null;
