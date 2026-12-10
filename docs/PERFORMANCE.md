@@ -133,6 +133,18 @@ Results are recorded in this file under "Baselines" with the date, commit and se
 - **Outstanding:** the disabled-vs-enabled real-session comparison (< 3 % CPU, < 50 MB targets) and
   the 1-hour soak test. Both need the owner to enable SnowScape in the live session.
 
+### 2026-12-10 — 1.1.0, real session (first measurement)
+
+- SnowScape enabled and snowing, default settings, **power-saver profile**, light desktop use,
+  `measure-shell.sh 300`: gnome-shell ≈ **49.7 % of one core = 4.14 % of the machine** (12 threads);
+  RSS 307.6 → 309.2 MB (+1.6 MB over 5 min).
+- Against the reference above (≈ 0.83 %, a 3 s sample with SnowScape absent), the added CPU is
+  ≈ **3.3 % of the machine: slightly over the < 3 % target**. Caveats: the power-saver profile
+  lowers clock speed, which inflates CPU %; the reference sample was short and taken under a
+  different workload. Memory is well within target.
+- **To do:** a like-for-like pair on the balanced profile (snowfall off vs on, 5 min each) and
+  the 1-hour soak test.
+
 ### 2026-12-10 — Phase 6 battery saver and adaptive quality (nested, on battery, power-saver profile)
 
 - UPower detection confirmed (`on battery: true`, then `false` when plugged in).
