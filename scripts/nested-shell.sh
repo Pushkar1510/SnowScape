@@ -10,6 +10,8 @@
 #        SNOWSCAPE_DEBUG=1 ./scripts/nested-shell.sh   # also print debug + frame stats
 #        SNOWSCAPE_SIZE=1920x1080 ./scripts/nested-shell.sh
 #        SNOWSCAPE_INTENSITY=1.0 ./scripts/nested-shell.sh   # heavy snow (faster banks)
+#        SNOWSCAPE_MONITORS=2 ./scripts/nested-shell.sh      # two virtual monitors
+#        SNOWSCAPE_SCALE=1.25 ./scripts/nested-shell.sh      # fractional scaling
 set -euo pipefail
 
 UUID=snowscape@pushkar.github
@@ -19,6 +21,8 @@ EXT_DIR="$HOME/.local/share/gnome-shell/extensions/$UUID"
 export XDG_CONFIG_HOME="${XDG_RUNTIME_DIR:-/tmp}/snowscape-nested-config"
 mkdir -p "$XDG_CONFIG_HOME"
 export MUTTER_DEBUG_DUMMY_MODE_SPECS="${SNOWSCAPE_SIZE:-1366x768}"
+export MUTTER_DEBUG_NUM_DUMMY_MONITORS="${SNOWSCAPE_MONITORS:-1}"
+[ -n "${SNOWSCAPE_SCALE:-}" ] && export MUTTER_DEBUG_DUMMY_MONITOR_SCALES="$SNOWSCAPE_SCALE"
 export SNOWSCAPE_UUID="$UUID" SNOWSCAPE_SCHEMAS="$EXT_DIR/schemas" SNOWSCAPE_INTENSITY="${SNOWSCAPE_INTENSITY:-0.5}"
 if [ "${SNOWSCAPE_DEBUG:-0}" = 1 ]; then
     export G_MESSAGES_DEBUG="GNOME Shell"

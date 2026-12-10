@@ -62,5 +62,25 @@
       <summary>Maximum window snow depth</summary>
       <description>Height in pixels at which snow on a window's top edge stops growing.</description>
     </key>
+    <key name="battery-saver" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="on"/>
+        <choice value="off"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Battery saver</summary>
+      <description>auto: on while running on battery; on: always; off: never. Caps animation at 30 FPS and uses fewer flakes.</description>
+    </key>
+    <key name="pause-on-fullscreen" type="b">
+      <default>true</default>
+      <summary>Pause on fullscreen</summary>
+      <description>Hide and pause snow on monitors showing a fullscreen window.</description>
+    </key>
+    <key name="adaptive-quality" type="b">
+      <default>true</default>
+      <summary>Adaptive quality</summary>
+      <description>Automatically reduce the number of flakes if SnowScape's frame cost stays too high.</description>
+    </key>
   </schema>
 </schemalist>

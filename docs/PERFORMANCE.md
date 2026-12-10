@@ -122,3 +122,13 @@ Results are recorded in this file under "Baselines" with the date, commit and se
 - Owner manual checks passed. 0 JS errors.
 - `sim avg` 0.26–0.38 ms (includes release and bank work), max ≈ 2.9 ms. Paint avg 0.23–0.26 ms
   per layer (more particles while clumps fall).
+
+### 2026-12-10 — Phase 6, nested GNOME Shell
+
+- Bank repaints: **~27 per minute at ~1.1 ms** (was up to 600 per minute at ~2 ms) thanks to the change
+  threshold and path stride. `sim avg` 0.13–0.14 ms; flake paint 0.18–0.25 ms per layer.
+- Two virtual monitors and 1.25 fractional scaling: owner confirmed correct; no JS errors.
+- Real session, **SnowScape not installed** (reference only, `measure-shell.sh 3`): gnome-shell
+  ≈ 10 % of one core = 0.83 % of the machine (12 threads), RSS 334 MB, with the editor active.
+- **Outstanding:** the disabled-vs-enabled real-session comparison (< 3 % CPU, < 50 MB targets) and
+  the 1-hour soak test. Both need the owner to enable SnowScape in the live session.

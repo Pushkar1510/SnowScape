@@ -50,6 +50,27 @@ export default class SnowScapePreferences extends ExtensionPreferences {
             return row;
         };
 
+        // Drop-down for a string key with fixed choices.
+        const comboRow = (key, title, subtitle, choices) => {
+            const row = new Adw.ComboRow({
+                title, subtitle,
+                model: Gtk.StringList.new(choices.map(([, label]) => label)),
+            });
+            const sync = () => {
+                const i = choices.findIndex(([value]) => value === settings.get_string(key));
+                if (i >= 0 && row.selected !== i)
+                    row.selected = i;
+            };
+            sync();
+            row.connect('notify::selected', () => {
+                const value = choices[row.selected]?.[0];
+                if (value && settings.get_string(key) !== value)
+                    settings.set_string(key, value);
+            });
+            handlers.push([settings, settings.connect(`changed::${key}`, sync)]);
+            return row;
+        };
+
         const group = (title, description, rows) => {
             const g = new Adw.PreferencesGroup({title, description});
             for (const r of rows)
@@ -93,6 +114,15 @@ export default class SnowScapePreferences extends ExtensionPreferences {
 
         page('General', 'preferences-system-symbolic', [
             group('Performance', null, [
+                comboRow('battery-saver', 'Battery saver', '30 FPS and fewer flakes', [
+                    ['auto', 'Automatic (on battery)'],
+                    ['on', 'Always on'],
+                    ['off', 'Off'],
+                ]),
+                switchRow('pause-on-fullscreen', 'Pause on fullscreen',
+                    'Hide snow on monitors showing a fullscreen video, game or presentation'),
+                switchRow('adaptive-quality', 'Adaptive quality',
+                    'Use fewer flakes automatically if animation gets too expensive'),
                 spinRow('max-fps', 'Frame rate cap', 'Upper bound on animation frames per second',
                     {lower: 15, upper: 60, step: 5}),
             ]),

@@ -70,6 +70,9 @@ How isolation works:
 - [ ] Minimize, close, or switch workspace: that window's snow disappears with it, no errors (Phase 3)
 - [ ] Maximized or fullscreen windows get no snow (Phase 3)
 - [ ] Debug line reports `windows N tracked / M with snow`; N drops when windows close (no leak) (Phase 3)
+- [ ] F11 fullscreen hides and pauses snow on that monitor; leaving fullscreen restores it (Phase 6)
+- [ ] Battery saver "Always on" → debug line shows ~30 fps and `(battery saver)` (Phase 6)
+- [ ] `SNOWSCAPE_MONITORS=2` and `SNOWSCAPE_SCALE=1.25` render correctly (Phase 6)
 - [ ] Debug timing: `... debug-logging true`, then wait 60 s for a `frames:` log line (Phase 1)
 
 ## 5. Recovery

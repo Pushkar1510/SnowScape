@@ -4,10 +4,13 @@
 // second (Cairo cost stays small: a strip, not the full screen).
 
 import Cairo from 'cairo';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 const REDRAW_HZ = 10;
 const HEADROOM = 6; // px above maxDepth for the highlight and anti-aliasing
+const MIN_CHANGE = 0.15;     // px of average height change that justifies a repaint
+const PATH_STRIDE = 2;       // contour sampled every 2nd column (smoothing hides the rest)
 const OCCLUSION_TAPER = 16; // px over which a bank rounds off where another window covers it
 
 function taper(dist) {
@@ -39,6 +42,11 @@ export class BankLayer {
         this._seed = seed;
         this._lumps = null;  // Float32Array in [-1, 1], fixed per column (render-only)
         this.enabled = true;
+        this.suppressed = false; // hidden by the controller (e.g. fullscreen monitor)
+        this.paintCost = 0;      // µs spent in repaints since the last stats read
+        this.paintCount = 0;
+        this._force = true;      // next update repaints regardless of the change size
+        this._paintedMass = -1;  // heightmap mass at the last repaint
         this._since = 1;     // s since last repaint
         this._smooth = null; // Float32Array of display heights (visual smoothing only)
         this.actor = new St.DrawingArea({reactive: false, can_focus: false, track_hover: false});
@@ -58,7 +66,13 @@ export class BankLayer {
             this._lumps = this._buildLumps(hm.columns, hm.columnWidth);
             this._base = this._buildBase(hm.columns, hm.columnWidth, Math.round(width), stripH);
         }
-        hm.dirty = true;
+        this.forceRepaint();
+    }
+
+    /** Repaint at the next update even if the snow barely changed (geometry/occlusion). */
+    forceRepaint() {
+        this._force = true;
+        this.source.heightmap.dirty = true;
     }
 
     // Surface line per column: flat at stripH, curving down over rounded corners.
@@ -95,7 +109,14 @@ export class BankLayer {
 
     setEnabled(enabled) {
         this.enabled = enabled;
-        this.source.heightmap.dirty = true;
+        this.forceRepaint();
+    }
+
+    setSuppressed(suppressed) {
+        if (suppressed === this.suppressed)
+            return;
+        this.suppressed = suppressed;
+        this.forceRepaint();
     }
 
     /** Call every frame with elapsed seconds; repaints only when needed. */
@@ -106,9 +127,27 @@ export class BankLayer {
             return;
         hm.dirty = false;
         this._since = 0;
-        this.actor.visible = this.enabled && hm.peak() > 0.05;
-        if (this.actor.visible)
-            this.actor.queue_repaint();
+        const mass = hm.mass();
+        // Skip repaints for imperceptible growth (average change below MIN_CHANGE px).
+        if (!this._force && Math.abs(mass - this._paintedMass) < MIN_CHANGE * hm.width)
+            return;
+        this._force = false;
+        this._paintedMass = mass;
+        this.actor.visible = this.enabled && !this.suppressed && hm.peak() > 0.05;
+        if (this.actor.visible) {
+            const start = GLib.get_monotonic_time();
+            this.actor.queue_repaint(); // St.DrawingArea paints synchronously here
+            this.paintCost += GLib.get_monotonic_time() - start;
+            this.paintCount++;
+        }
+    }
+
+    /** @returns {[number, number]} [µs, repaints] since the previous call */
+    takePaintStats() {
+        const stats = [this.paintCost, this.paintCount];
+        this.paintCost = 0;
+        this.paintCount = 0;
+        return stats;
     }
 
     _paint(area) {
@@ -187,9 +226,16 @@ export class BankLayer {
         } else {
             cr.moveTo(0, Math.min(edge, yAt(0)));
         }
-        for (let i = 0; i < n - 1; i++) {
-            const x0 = (i + 0.5) * cw, x1 = (i + 1.5) * cw;
-            cr.curveTo(x0, yAt(i), x0, yAt(i), (x0 + x1) / 2, (yAt(i) + yAt(i + 1)) / 2);
+        const stride = n > 32 ? PATH_STRIDE : 1;
+        let i = 0;
+        for (; i + stride < n; i += stride) {
+            const j = i + stride;
+            const x0 = (i + 0.5) * cw, x1 = (j + 0.5) * cw;
+            cr.curveTo(x0, yAt(i), x0, yAt(i), (x0 + x1) / 2, (yAt(i) + yAt(j)) / 2);
+        }
+        if (i < n - 1) {
+            const x0 = (i + 0.5) * cw;
+            cr.curveTo(x0, yAt(i), x0, yAt(i), (n - 0.5) * cw, yAt(n - 1));
         }
         cr.lineTo(w, Math.min(edge, yAt(n - 1)));
         if (closed) {

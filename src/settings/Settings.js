@@ -12,6 +12,9 @@ export const KEYS = Object.freeze({
     maxSnowDepth: ['max-snow-depth', 'int'],
     windowAccumulation: ['window-accumulation', 'boolean'],
     windowSnowDepth: ['window-snow-depth', 'int'],
+    batterySaver: ['battery-saver', 'string'],
+    pauseOnFullscreen: ['pause-on-fullscreen', 'boolean'],
+    adaptiveQuality: ['adaptive-quality', 'boolean'],
 });
 
 export class Settings {

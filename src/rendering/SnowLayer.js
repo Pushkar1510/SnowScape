@@ -71,8 +71,10 @@ class SnowActor extends Clutter.Actor {
             }
             lower = upper;
         }
-        layer.paintCost += GLib.get_monotonic_time() - start;
+        const cost = GLib.get_monotonic_time() - start;
+        layer.paintCost += cost;
         layer.paintCount++;
+        layer.framePaint += cost;
     }
 
     vfunc_destroy() {
@@ -87,6 +89,8 @@ export class SnowLayer {
         this.world = world;
         this.paintCost = 0;  // µs accumulated since last takePaintStats()
         this.paintCount = 0;
+        this.framePaint = 0; // µs since the controller last read it (adaptive quality)
+        this.hiddenFs = false;
         this.actor = new SnowActor(this);
         this.setGeometry(monitor);
     }
@@ -99,6 +103,12 @@ export class SnowLayer {
 
     queueRedraw() {
         this.actor.queue_redraw();
+    }
+
+    takeFramePaint() {
+        const v = this.framePaint;
+        this.framePaint = 0;
+        return v;
     }
 
     /** @returns {[number, number]} [total paint µs, paints] since the previous call */

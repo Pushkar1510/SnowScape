@@ -4,6 +4,25 @@ All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — Phase 6 (performance and desktop compatibility)
+- Battery saver (`battery-saver`: auto/on/off) via an async UPower `OnBattery` proxy:
+  30 FPS cap and 40 % particle budget.
+- Pause on fullscreen (`pause-on-fullscreen`): per-monitor hide and pause, window banks
+  included; the frame clock stops if every monitor is fullscreen.
+- Adaptive quality (`adaptive-quality`, `core/QualityGovernor`): particle budget steps down
+  20 % after 2 s over a 2 ms/frame budget (minimum 25 %), recovering slowly.
+- Cheaper banks: repaint only after ≥ 0.15 px average change (or forced by geometry or
+  occlusion changes); contour sampled every 2nd column; bank repaint timing reported separately.
+- `scripts/measure-shell.sh` (read-only CPU/RSS sampler); nested-shell options
+  `SNOWSCAPE_MONITORS` and `SNOWSCAPE_SCALE`; Preferences rows for the new settings.
+- 5 new unit tests (43 total).
+
+### Verified — Phase 6
+- Nested shell (owner): two monitors and 1.25 fractional scaling work; no JS errors in any log.
+- Bank repaints fell to ~27/min at ~1.1 ms (from up to 600/min).
+- **Not yet runtime-verified:** fullscreen pause, battery saver, and real-session CPU/RSS
+  measurement (needs owner approval to enable in the live session).
+
 ### Added — Phase 5 (preferences and customization)
 - Top-bar snowflake menu (`desktop/PanelIndicator`): Snowfall switch, Clear Snow,
   Preferences. Glassmorphism look via `Shell.BlurEffect` (background mode) and scoped
