@@ -82,3 +82,17 @@ Results are recorded in this file under "Baselines" with the date, commit and se
 - **Decision pending:** candidate A (Cairo full-surface) is functional but its cost scales with
   monitor area. Candidate B (a pre-rendered flake texture drawn as sprites / Cogl) is
   recommended before the floor accumulation work grows the paint load.
+
+### 2026-12-10 — Rendering option B (Cogl sprites), nested GNOME Shell 1366×768, defaults
+
+| Metric | Cairo (option A) | Cogl sprites (option B) |
+|--------|------------------|-------------------------|
+| Simulation per frame | ≈ 0.05 ms (hidden inside the 1 ms below) | **0.05–0.09 ms** (max 0.67 ms) |
+| Paint per frame (CPU side) | ≈ 0.9–1.2 ms incl. full-surface Cairo | **0.13–0.18 ms** |
+| Full-surface texture upload | every frame | **none** (one 32×32 sprite, once) |
+
+- Total CPU-side cost per frame is **≈ 0.2 ms, about 5× lower**, and it now scales with flake count
+  rather than screen area.
+- Manual checks passed: round soft flakes, drawn in front of windows, no artefacts, no JS errors.
+- fps (0.7–50) is again limited by the nested window's host throttling and is not meaningful.
+- Real-session CPU %, RSS and 60 FPS behaviour remain unmeasured (owner approval needed, or Phase 6).

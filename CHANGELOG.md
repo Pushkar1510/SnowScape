@@ -4,6 +4,10 @@ All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 
 ## [Unreleased]
 
+### Changed — rendering (option B)
+- Flakes are now drawn on the GPU as Cogl textured quads from one soft sprite texture,
+  replacing full-screen Cairo repainting. Debug stats now report simulation and paint cost separately.
+
 ### Added — Phase 1 (snowfall rendering)
 - Pure simulation core: `ParticlePool` (fixed-capacity typed arrays), `Wind` (smooth
   gusts and shear), `World` (fixed 1/60 s timestep, terminal velocity, flutter, wrap-around,
@@ -18,7 +22,7 @@ All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 - Isolated nested-shell testing (own D-Bus bus and dconf database).
 
 ### Verified — Phase 1
-- Nested GNOME Shell 46 runtime test passed (see PERFORMANCE.md baselines).
+- Nested GNOME Shell 46 runtime tests passed for both Cairo and Cogl rendering (see PERFORMANCE.md baselines).
 
 ### Added — Phase 0 (foundation)
 - Personal GitHub repository and repo-local Git identity and credential setup.

@@ -32,7 +32,7 @@ export class SnowController {
         this._disposer.add(() => this._destroyLayers());
 
         this._clock = new FrameClock(this._container, dt => this._onFrame(dt), {
-            log: msg => this._debug(msg),
+            log: msg => this._debug(`${msg}, ${this._paintStats()}`),
         });
         this._disposer.add(() => this._clock.destroy());
 
@@ -99,6 +99,16 @@ export class SnowController {
             layers[i].world.advance(dt);
             layers[i].queueRedraw();
         }
+    }
+
+    _paintStats() {
+        let cost = 0, paints = 0;
+        for (const layer of this._layers) {
+            const [c, n] = layer.takePaintStats();
+            cost += c;
+            paints += n;
+        }
+        return paints > 0 ? `paint avg ${(cost / paints / 1000).toFixed(3)} ms per layer` : 'no paints';
     }
 
     _debug(msg) {

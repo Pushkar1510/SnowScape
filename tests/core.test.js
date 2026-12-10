@@ -128,3 +128,16 @@ test('Zero intensity spawns nothing; clear empties the world', () => {
     w.clear();
     assert.equal(w.particles.count, 0);
 });
+
+import {buildFlakeSprite, SPRITE_SIZE} from '../src/rendering/flakeSprite.js';
+
+test('Flake sprite is premultiplied white, opaque centre, transparent corners', () => {
+    const d = buildFlakeSprite();
+    assert.equal(d.length, SPRITE_SIZE * SPRITE_SIZE * 4);
+    const at = (x, y) => (y * SPRITE_SIZE + x) * 4;
+    const c = at(SPRITE_SIZE / 2, SPRITE_SIZE / 2);
+    assert.equal(d[c + 3], 255);
+    assert.equal(d[at(0, 0) + 3], 0);
+    for (let i = 0; i < d.length; i += 4)
+        assert.ok(d[i] === d[i + 3] && d[i + 1] === d[i + 3] && d[i + 2] === d[i + 3]);
+});

@@ -78,7 +78,7 @@ export class FrameClock {
             if (this._log) {
                 const secs = (now - this._statsStart) / 1e6;
                 this._log(`frames: ${(this._frames / secs).toFixed(1)} fps, ` +
-                    `cost avg ${(this._costSum / this._frames / 1000).toFixed(2)} ms, ` +
+                    `sim avg ${(this._costSum / this._frames / 1000).toFixed(2)} ms, ` +
                     `max ${(this._costMax / 1000).toFixed(2)} ms`);
             }
             this._resetStats(now);

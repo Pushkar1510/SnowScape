@@ -22,8 +22,8 @@ Read the relevant docs first:
 
 - Work only on the **currently approved phase**. Do not implement features from later
   phases, even partially, without explicit owner approval.
-- Current status: **Phase 0 complete. Phase 1 approved and implemented; runtime
-  verification in a nested shell is pending. Phase 2 NOT approved.**
+- Current status: **Phases 0–1 complete. Rendering switched to Cogl sprites (option B,
+  owner-approved); verified in the nested shell. Phase 2 NOT approved.**
 - At the end of each phase: update the affected docs and `CHANGELOG.md`, and report
   static validation, automated tests and runtime tests **separately**. Never claim a
   runtime test passed unless it was actually run.
@@ -31,7 +31,8 @@ Read the relevant docs first:
 ## Technology stack (approved)
 
 - GNOME Shell 46 extension, ES modules, GJS 1.80, Wayland.
-- Mutter/Meta, Clutter, St (St.DrawingArea/Cairo first) for desktop integration and rendering.
+- Mutter/Meta, Clutter, St for desktop integration; flakes rendered as Cogl textured quads
+  in a custom `Clutter.Actor.vfunc_paint` (Cairo full-surface rendering was replaced, see ARCHITECTURE D10).
 - Pure JavaScript simulation in `src/core/` and `src/utils/` (no `gi://` imports there).
 - GTK4 + Libadwaita for `prefs.js` (never import Shell/St/Clutter/Meta in prefs).
 - GSettings schema `org.gnome.shell.extensions.snowscape`.

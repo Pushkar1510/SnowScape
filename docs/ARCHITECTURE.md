@@ -37,7 +37,8 @@ GNOME APIs. `prefs.js` runs in a separate GTK process and must not import Shell/
 | `desktop/Occlusion.js` | Stacking-order → visible top-edge segments | 3 |
 | `desktop/SessionState.js` | Lock screen, fullscreen, power profile / battery | 6 |
 | `rendering/SnowLayer.js` | Non-reactive overlay actor per monitor | 1 |
-| `rendering/FlakePainter.js` | Draws particles | 1 |
+| `rendering/SnowLayer.js` (`SnowActor`) | Draws particles as Cogl sprites | 1 |
+| `rendering/flakeSprite.js` | Pure-JS soft flake texture generator | 1 |
 | `rendering/BankPainter.js` | Draws smoothed heightmaps as filled curves | 2 |
 | `rendering/FrameClock.js` | Frame driving, FPS cap, frame-time measurement | 1 |
 | `SnowController.js` | Composition root: settings, monitors, worlds, layers, clock | 1 |
@@ -79,7 +80,7 @@ Every API name is re-validated against the installed GIR/JS sources before use
 
 ## 5. Rendering strategy
 
-**Phase 1 implements candidate A** (runtime CPU not yet measured). Flakes are drawn in three
+**Superseded by D10: candidate B is now implemented.** Phase 1 first implemented candidate A (runtime CPU not yet measured). Flakes are drawn in three
 size bands, each band one path and one `fill()`, so there are 3 Cairo fills per monitor per frame.
 
 Candidate A: one `St.DrawingArea` per monitor, Cairo redraw each frame.
@@ -111,4 +112,5 @@ only when their heightmap is dirty.
 | D6 | No `unlock-dialog` session mode | Disabled on lock = zero lock-screen risk |
 | D8 | Overview pauses the simulation and hides the layer | Saves CPU; overview covers it anyway |
 | D9 | One `World` per monitor, re-created on `monitors-changed` | Simple and independent; snow resets on hotplug (acceptable) |
+| D10 | Flakes drawn as Cogl textured quads (`SnowActor.vfunc_paint`, one `draw_rectangle` per flake, 1 sprite texture, 3 tinted pipelines) | Cairo full-surface repaint measured at ~1 ms/frame + monitor-sized texture upload; quads cost scales with flake count, not screen area. `PaintNode.add_texture_rectangles` avoided: its GI length annotation would cause an out-of-bounds read |
 | D7 | HTTPS + repo-local credential helper for Git | Personal account isolation (see GITHUB_SETUP.md) |
