@@ -20,8 +20,13 @@ All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 ### Verified — Phase 6
 - Nested shell (owner): two monitors and 1.25 fractional scaling work; no JS errors in any log.
 - Bank repaints fell to ~27/min at ~1.1 ms (from up to 600/min).
-- **Not yet runtime-verified:** fullscreen pause, battery saver, and real-session CPU/RSS
-  measurement (needs owner approval to enable in the live session).
+- Fullscreen pause verified (Super+F11 in the nested shell). Battery saver verified: "Always on",
+  plus automatic detection (UPower `OnBattery` true→false when plugged in).
+- Adaptive quality observed live: on battery with the power-saver profile, costs rose about 3×
+  (sim 0.44 ms, paint 0.67 ms) and quality stepped down to 41 %, as designed.
+- Nested script: Super+F11 fullscreen binding and D-Bus-activated apps (Preferences, Settings)
+  pointed at the nested display. Both changes are confined to the nested session.
+- **Outstanding:** real-session CPU/RSS measurement and the 1-hour soak (owner approval needed).
 
 ### Added — Phase 5 (preferences and customization)
 - Top-bar snowflake menu (`desktop/PanelIndicator`): Snowfall switch, Clear Snow,

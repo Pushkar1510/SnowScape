@@ -132,3 +132,11 @@ Results are recorded in this file under "Baselines" with the date, commit and se
   ≈ 10 % of one core = 0.83 % of the machine (12 threads), RSS 334 MB, with the editor active.
 - **Outstanding:** the disabled-vs-enabled real-session comparison (< 3 % CPU, < 50 MB targets) and
   the 1-hour soak test. Both need the owner to enable SnowScape in the live session.
+
+### 2026-12-10 — Phase 6 battery saver and adaptive quality (nested, on battery, power-saver profile)
+
+- UPower detection confirmed (`on battery: true`, then `false` when plugged in).
+- With the CPU throttled (battery plus power-saver profile): sim avg 0.44 ms, paint avg 0.67 ms per layer,
+  bank repaints 1.84 ms. The governor stepped quality 100 → 80 → 64 → 51 → 41 %, as designed.
+- Note: the flake actor also repaints when *other* things redraw the stage, so paint cost per
+  simulation frame can exceed one paint at a reduced FPS cap; the governor counts it, which is correct.

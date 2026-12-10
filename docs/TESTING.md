@@ -45,6 +45,11 @@ How isolation works:
   `GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/snowscape@pushkar.github/schemas gsettings set org.gnome.shell.extensions.snowscape snow-intensity 1.0`
 - A newly installed extension is only discovered by a Shell started after the install.
   Re-run `install-dev.sh`, then restart the nested shell after code changes.
+- **Do not use GNOME Settings inside the nested shell.** Power mode, Wi-Fi, Bluetooth and similar
+  controls act on the real machine through system services (the power profile was changed
+  this way once). Also avoid mounting drives from the nested dock.
+- The script points D-Bus-activated apps at the nested display (`snowscape-nested`) and
+  binds Super+F11 to toggle fullscreen. Both changes are in the nested session only.
 - Ubuntu's desktop-icons extension (DING) crash-loops when nested, so the script disables it
   inside the nested config.
 
@@ -70,7 +75,7 @@ How isolation works:
 - [ ] Minimize, close, or switch workspace: that window's snow disappears with it, no errors (Phase 3)
 - [ ] Maximized or fullscreen windows get no snow (Phase 3)
 - [ ] Debug line reports `windows N tracked / M with snow`; N drops when windows close (no leak) (Phase 3)
-- [ ] F11 fullscreen hides and pauses snow on that monitor; leaving fullscreen restores it (Phase 6)
+- [ ] Super+F11 (nested script binds it) fullscreen hides and pauses snow on that monitor; leaving fullscreen restores it (Phase 6)
 - [ ] Battery saver "Always on" → debug line shows ~30 fps and `(battery saver)` (Phase 6)
 - [ ] `SNOWSCAPE_MONITORS=2` and `SNOWSCAPE_SCALE=1.25` render correctly (Phase 6)
 - [ ] Debug timing: `... debug-logging true`, then wait 60 s for a `frames:` log line (Phase 1)

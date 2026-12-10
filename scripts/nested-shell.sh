@@ -33,9 +33,15 @@ exec dbus-run-session -- bash -c '
     set -e
     gsettings set org.gnome.shell enabled-extensions "[\"$SNOWSCAPE_UUID\"]"
     gsettings set org.gnome.shell disabled-extensions "[\"ding@rastersoft.com\"]"
+    # Test helper (isolated config only): Super+F11 toggles fullscreen for any window.
+    gsettings set org.gnome.desktop.wm.keybindings toggle-fullscreen "[\"<Super>F11\"]"
     GSETTINGS_SCHEMA_DIR="$SNOWSCAPE_SCHEMAS" gsettings set \
         org.gnome.shell.extensions.snowscape debug-logging "$([ "${SNOWSCAPE_DEBUG:-0}" = 1 ] && echo true || echo false)"
     GSETTINGS_SCHEMA_DIR="$SNOWSCAPE_SCHEMAS" gsettings set \
         org.gnome.shell.extensions.snowscape snow-intensity "$SNOWSCAPE_INTENSITY"
-    exec gnome-shell --nested --wayland
+    # Apps started via D-Bus activation (Preferences, Settings, ...) get the environment of
+    # this private bus, which still points at the host display. Point it at the nested
+    # display instead; this updates only the private bus created by dbus-run-session.
+    dbus-update-activation-environment WAYLAND_DISPLAY=snowscape-nested
+    exec gnome-shell --nested --wayland --wayland-display snowscape-nested
 '

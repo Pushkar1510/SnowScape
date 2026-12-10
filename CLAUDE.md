@@ -22,9 +22,8 @@ Read the relevant docs first:
 
 - Work only on the **currently approved phase**. Do not implement features from later
   phases, even partially, without explicit owner approval.
-- Current status: **Phases 0–5 complete. Phase 6 implemented and partly verified (multi-monitor,
-  scaling); fullscreen pause, battery saver and the real-session measurement are pending.
-  Phase 7 NOT approved.**
+- Current status: **Phases 0–6 complete (verified in the nested shell). Real-session CPU/RSS
+  measurement still pending (owner must enable in the live session). Phase 7 NOT approved.**
 - At the end of each phase: update the affected docs and `CHANGELOG.md`, and report
   static validation, automated tests and runtime tests **separately**. Never claim a
   runtime test passed unless it was actually run.
