@@ -23,4 +23,10 @@ done < <(find . -name '*.js' -not -path './node_modules/*' -not -path './.git/*'
 echo "• Architecture rule: no GNOME imports in src/core or src/utils"
 if grep -rnE "from ['\"](gi|resource)://" src/core src/utils 2>/dev/null; then fail=1; fi
 
+echo "• Desktop launcher"
+desktop-file-validate launcher/io.github.pushkar1510.SnowScape.desktop || fail=1
+for f in launcher/snowscape-toggle launcher/install-launcher.sh scripts/*.sh; do
+    bash -n "$f" || { echo "  shell syntax error: $f"; fail=1; }
+done
+
 [ "$fail" -eq 0 ] && echo "Static validation passed." || { echo "Static validation FAILED."; exit 1; }

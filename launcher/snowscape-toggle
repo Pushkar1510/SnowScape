@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SnowScape — Copyright (C) 2026 Pushkar1510
+# Desktop launcher helper: turns snowfall on or off (enabling the extension the first time).
+# Usage: snowscape-toggle [toggle|prefs]
+set -uo pipefail
+UUID='snowscape@pushkar1510.github.io'
+SCHEMA='org.gnome.shell.extensions.snowscape'
+ICON='io.github.pushkar1510.SnowScape'
+
+notify() { notify-send --app-name=SnowScape --icon="$ICON" "SnowScape" "$1" 2>/dev/null || true; }
+
+ext_dir=''
+for d in "${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID" \
+         "/usr/share/gnome-shell/extensions/$UUID"; do
+    [[ -d "$d" ]] && { ext_dir="$d"; break; }
+done
+if [[ -z "$ext_dir" ]]; then
+    notify 'The SnowScape extension is not installed. Install the release zip first.'
+    exit 1
+fi
+if ! gnome-extensions info "$UUID" >/dev/null 2>&1; then
+    notify 'SnowScape is installed but GNOME Shell has not loaded it yet. Log out and back in once, then try again.'
+    exit 1
+fi
+
+if [[ "${1:-toggle}" == 'prefs' ]]; then
+    exec gnome-extensions prefs "$UUID"
+fi
+
+gs() { gsettings --schemadir "$ext_dir/schemas" "$@"; }
+
+if ! gnome-extensions list --enabled | grep -qxF "$UUID"; then
+    gnome-extensions enable "$UUID" && gs set "$SCHEMA" snowfall-enabled true
+    notify 'Snowfall on. Click the launcher again to stop it.'
+    exit 0
+fi
+
+if [[ "$(gs get "$SCHEMA" snowfall-enabled)" == 'true' ]]; then
+    gs set "$SCHEMA" snowfall-enabled false
+    notify 'Snowfall off.'
+else
+    gs set "$SCHEMA" snowfall-enabled true
+    notify 'Snowfall on.'
+fi

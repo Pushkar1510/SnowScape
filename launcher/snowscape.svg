@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a6fb5"/>
+      <stop offset="1" stop-color="#1c3557"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#sky)"/>
+  <path d="M8 96q28-10 56-4t56-2v6a24 24 0 0 1-24 24H32A24 24 0 0 1 8 96z" fill="#eef4fb"/>
+  <g transform="translate(64 54)" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round">
+    <path d="M0-34V34M-29.4-17 29.4 17M-29.4 17 29.4-17"/>
+    <path d="M-8-27 0-20 8-27M-8 27 0 20 8 27"/>
+    <path d="M-27.4-6.6-17.6-10-19.4-20.4M27.4 6.6 17.6 10 19.4 20.4"/>
+    <path d="M-27.4 6.6-17.6 10-19.4 20.4M27.4-6.6 17.6-10 19.4-20.4"/>
+  </g>
+</svg>

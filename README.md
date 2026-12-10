@@ -41,6 +41,20 @@ gnome-extensions enable snowscape@pushkar1510.github.io
 Open the settings from the snowflake menu in the top bar, or with
 `gnome-extensions prefs snowscape@pushkar1510.github.io`.
 
+## Desktop launcher (optional)
+
+Want a one-click icon? Download `snowscape-launcher.tar.gz` from the release (or use the
+`launcher/` folder of the source) and run:
+
+```bash
+tar -xzf snowscape-launcher.tar.gz && ./snowscape-launcher/install-launcher.sh
+```
+
+A **SnowScape** icon appears in the app grid; pin it to the dock. Click it to turn the
+snowfall on, click again to turn it off. The first click enables the extension (log out and
+back in once after installing the zip). Right-click → Preferences opens the settings.
+Remove it with `./snowscape-launcher/install-launcher.sh --uninstall`.
+
 ## Uninstall
 
 ```bash

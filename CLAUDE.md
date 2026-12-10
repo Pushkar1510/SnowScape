@@ -22,8 +22,8 @@ Read the relevant docs first:
 
 - Work only on the **currently approved phase**. Do not implement features from later
   phases, even partially, without explicit owner approval.
-- Current status: **Phases 0–7 implemented (1.0.0). Phase 7 nested-shell check of the release
-  zip pending. Real-session CPU/RSS measurement still pending (owner must enable in the live
+- Current status: **Phases 0–7 complete (1.0.0 released). Desktop launcher (1.1.0) approved,
+  implemented and verified in the nested shell. No further features are approved. Real-session CPU/RSS measurement still pending (owner must enable in the live
   session). No further phases are approved.**
 - At the end of each phase: update the affected docs and `CHANGELOG.md`, and report
   static validation, automated tests and runtime tests **separately**. Never claim a

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=SnowScape
+GenericName=Desktop Snowfall
+Comment=Turn the desktop snowfall on or off
+Icon=io.github.pushkar1510.SnowScape
+Exec=@BINDIR@/snowscape-toggle toggle
+Terminal=false
+Categories=Utility;
+Keywords=snow;winter;snowfall;
+StartupNotify=false
+Actions=preferences;
+
+[Desktop Action preferences]
+Name=Preferences
+Exec=@BINDIR@/snowscape-toggle prefs

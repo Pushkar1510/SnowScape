@@ -104,3 +104,11 @@ and its results are reported (with static, automated and runtime results kept se
 - **Risks:** EGO review rejections; UUID domain policy (the provisional `@pushkar.github`
   UUID may need to change to a domain the owner controls).
 - **Acceptance:** the zip installs cleanly on a fresh GNOME 46 user; docs are complete.
+
+## Post-1.0 — Desktop launcher (1.1.0, approved by the owner)
+
+- **Scope:** an app-grid launcher (`launcher/`) that toggles `snowfall-enabled`, enabling the
+  extension on first use; right-click action opens Preferences. Installed per user by
+  `launcher/install-launcher.sh`; shipped as `snowscape-launcher.tar.gz` in the release.
+- **Acceptance:** in the nested shell, clicking the icon turns snow off and on, notifications
+  show, the Preferences action opens prefs; `desktop-file-validate` passes.

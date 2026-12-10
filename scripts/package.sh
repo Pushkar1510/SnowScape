@@ -18,3 +18,8 @@ if unzip -Z1 "$ZIP" | grep -E '^(docs|tests|scripts|build|dist|node_modules)/|\.
     exit 1
 fi
 echo "Zip contents OK."
+LAUNCHER="dist/snowscape-launcher.tar.gz"
+tar -czf "$LAUNCHER" --transform 's|^launcher|snowscape-launcher|' \
+    launcher/install-launcher.sh launcher/snowscape-toggle launcher/snowscape.svg \
+    launcher/io.github.pushkar1510.SnowScape.desktop
+echo "Built $LAUNCHER"

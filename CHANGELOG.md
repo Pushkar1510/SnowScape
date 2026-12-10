@@ -2,6 +2,14 @@
 
 All notable changes to SnowScape are documented here. Format: Keep a Changelog.
 
+## [1.1.0] — 2026-12-10
+
+### Added
+- Desktop launcher: a "SnowScape" app icon that turns snowfall on or off with one click
+  (enabling the extension the first time), with a Preferences action on right-click.
+  Install with `launcher/install-launcher.sh` (or from `snowscape-launcher.tar.gz` in the
+  release); remove with `--uninstall`. User-level only, no sudo.
+
 ## [1.0.0] — 2026-12-10
 
 First public release for GNOME Shell 46.
